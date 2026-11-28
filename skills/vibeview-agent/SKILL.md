@@ -465,7 +465,7 @@ From a shell:
 vibeview create-test "Sign in" --app <app_id> \
   --steps '["Tap Sign in", "Type {{email}} into Email", "Verify the home screen shows"]' --output json
 vibeview run-test <test-id> --output json            # new device, waits for the result
-vibeview run-test <test-id> --build <id> --mode replay
+vibeview run-test <test-id> --build <id> --mode ai
 vibeview list-suites                                 # groups (the CLI calls them suites)
 vibeview run-suite <suite-id> --output json
 ```
@@ -474,9 +474,8 @@ vibeview run-suite <suite-id> --output json
 same name; pass `--if-exists update` (or `new`, `fail`) to choose, and
 `--group <id>` to add it to a group. `run-test` and `run-suite` always start
 their own device and stop it afterwards; exit code 0 = passed, 1 = a test
-failed, 2 = the run couldn't run. `--mode` is `hybrid` (Smart, the default),
-`ai` (AI only) or `replay` (No AI: no AI and no usage credit; a step with no
-saved path is reported as not checked). `--platform android` runs an iOS
+failed, 2 = the run couldn't run. `--mode` is `hybrid` (Smart, the default)
+or `ai` (AI only). `--platform android` runs an iOS
 test's app on Android (same form factor), and `--retry` retries a failure
 once.
 
@@ -593,7 +592,7 @@ steps the CLI does with plain shell commands:
 | `dev_stop` | — | Stop the session `dev_start` started. The MCP equivalent of `vibeview dev-stop`. Says "no dev session was running" when there was none. |
 | `stop_session` | `session_id` (required) | Stop any session by id. The MCP equivalent of `vibeview stop <session-id>`. Says so when the session had already ended. |
 | `create_test` | `app`, `name`, `steps` (required), `group`, `if_exists` | Create a test from plain-language steps, one per line (a check is a step starting with "Verify"). Returns the test id for `run_test`. An identical existing test is reused and a different one with the same name refused, unless `if_exists` is `update`, `new` or `fail`. |
-| `run_test` | `test` (required), `session_id`, `device_model`, `ai_use`, `start_from_current_screen` | Run a saved test. With `session_id` it runs on a session you hold; without it, VibeView always starts a new device, runs the test and stops it (it never uses your `dev_start` session). `ai_use`: `smart` (default), `no_ai` (replay only, no usage credit), `ai_only`. Returns a run id for `get_run`. |
+| `run_test` | `test` (required), `session_id`, `device_model`, `ai_use`, `start_from_current_screen` | Run a saved test. With `session_id` it runs on a session you hold; without it, VibeView always starts a new device, runs the test and stops it (it never uses your `dev_start` session). `ai_use`: `smart` (default) or `ai_only`. Returns a run id for `get_run`. |
 | `run_group` | `group` (required), `session_id`, `device_model`, `ai_use`, `start_from_current_screen` | Run every test of a group in order, on `session_id` or, without it, on a new device VibeView starts (never your `dev_start` session). Returns a run id for `get_run`. |
 | `get_run` | `run_id` (required) | A run's status and, when a test failed, which step and why. |
 | `get_plan` | — | Your plan, this month's usage and its limits (devices and cloud builds at once with how many are in use or running, session length, streaming and build minutes, storage). The MCP equivalent of the plan lines of `vibeview whoami` (`structuredContent` is its `--json` `plan` object). A read: it starts nothing and doesn't keep a session alive. Read it before starting several sessions or builds; see section 2.1. |
