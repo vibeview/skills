@@ -311,6 +311,43 @@ month's usage and every limit.
   vibeview logs --session <id>                 # recent lines (default 100)
   vibeview logs --since 42 --session <id>      # only lines after cursor 42
   ```
+- **What the app sent and got back** (Android phone and tablet emulators,
+  iPhone, iPad and Apple TV simulators, Samsung, LG and Fire TV web apps): `network`
+  lists the app's captured HTTP requests, newest last: method, URL, status,
+  type, time and size, with whether capture is on for the app. Use it after
+  an action to see whether a request went out and what came back (a 401 on
+  login, a 500, a request that never happened). Like `logs`, it ends with a
+  `cursor`: pass it as `--since` for only the requests since your last read.
+  `--failed` keeps 4xx/5xx and errors, `--filter <text>` matches the URL,
+  `--type api|doc|ws|other` the kind. `network --id <n>` reads one request
+  in full: headers, bodies (long ones cut short, binary ones by size only),
+  timing and a WebSocket's messages. Secret test data values,
+  credential-like headers (Authorization, cookies, API keys and tokens, also
+  where a body echoes them) and token or password fields in bodies and URLs
+  are masked; the agent-control doc lists exactly what. An answer that is `error` says why nothing is
+  recorded (capture off for the app, not available on this device): it
+  never means "no traffic". A connection that was open at one read and
+  closed by the next comes again under a new number with its original time:
+  the same connection, now complete.
+  ```bash
+  vibeview network --session <id>                   # newest 50 requests
+  vibeview network --since 118 --failed --session <id>
+  vibeview network --id 121 --session <id>          # one request in full
+  ```
+  Capture is **off by default** for phone, tablet and Apple TV simulator
+  apps (it decrypts their traffic, so an app that pins its certificates
+  can't reach those hosts while it's on) and on for Samsung, LG and Fire TV
+  web apps. `network-settings` changes it for the app the session runs (your
+  own session, developer or admin role): `--capture on|off`, and
+  `--add-host` / `--remove-host` for a host it never decrypts. It applies at
+  once to every session of yours running the app, relaunching it there when
+  the change needs it (a TV page applies it live); other people's sessions of
+  the app get it without a relaunch. It says what happened on this session.
+  It counts as use.
+  ```bash
+  vibeview network-settings --capture on --session <id>
+  vibeview network-settings --add-host pay.example.com --session <id>   # a pinned host
+  ```
 - **Off-screen elements**: use `scroll-to <text>` rather than repeating
   `scroll down`. It scrolls until an element whose label, value, or
   accessibility id contains that text is visible, and stops early when the
@@ -500,7 +537,7 @@ it) — but don't rely on that; stop it.
 A session nobody uses also ends on its own after the organization's idle
 timeout (30 minutes by default). Only device actions (tap, type, swipe,
 press, …) and app reloads count as use; `ui-tree`, `screenshot`, `logs`,
-`find` and `wait` do not, and neither does keeping `dev --detach` running.
+`network`, `find` and `wait` do not, and neither does keeping `dev --detach` running.
 A session you did not start with `dev` (one created through the API, the
 sandbox, or a collaboration link) is stopped by id:
 ```bash
@@ -518,6 +555,8 @@ human-readable text.
 |------|------|---------|
 | `ui-tree` | — | Fetch the ref-annotated UI tree for the current screen. |
 | `logs` | `[--tail <n>] [--since <cursor>]` | Read recent app logs from the device (JS console, native errors, crash messages). The response's `cursor` feeds the next call's `--since`. |
+| `network` | `[--since <cursor>] [--tail <n>] [--failed] [--filter <text>] [--type <api\|doc\|ws\|other>]` or `--id <n>` | The app's captured HTTP requests (Android phone and tablet emulators; iPhone, iPad and Apple TV simulators; Samsung, LG and Fire TV web apps), newest last, with whether capture is on. The response's `cursor` feeds the next call's `--since`; `--id` reads one request in full (headers, bodies, timing, WebSocket messages). |
+| `network-settings` | `[--capture <on\|off>] [--add-host <host>] [--remove-host <host>]` (at least one) | Change the session's app's capture settings: capture on or off (off by default on phones, tablets and Apple TV simulators), and the hosts it never decrypts. Applies to the session at once, relaunching the app when needed. Your own session; developer or admin role. |
 | `screenshot` | `[--out <path>]` | Capture a screenshot of the current screen and save it to disk. On a phone or tablet its pixels are tap coordinates: a point read off it can be tapped as is — never rescale. |
 | `tap` | `<target>` | Tap an element by ref (e.g. `@e5`), or coordinates (e.g. `100,200`) in the space of the tree's rects and the screenshot's pixels. |
 | `long-press` | `<ref>` `[--ms <n>]` | Long-press (touch and hold) an element by its ref. |
