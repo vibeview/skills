@@ -503,16 +503,24 @@ vibeview create-test "Sign in" --app <app_id> \
   --steps '["Tap Sign in", "Type {{email}} into Email", "Verify the home screen shows"]' --output json
 vibeview run-test <test-id> --output json            # new device, waits for the result
 vibeview run-test <test-id> --build <id> --mode ai
-vibeview list-suites                                 # groups (the CLI calls them suites)
-vibeview run-suite <suite-id> --output json
+vibeview list-groups --app <app_id>                  # the app's groups: id, name, platform, tests
+vibeview run-checks --app <app_id> --output json     # all the app's tests, one device
+vibeview run-checks --app <app_id> --group Smoke --group Checkout
+vibeview run-checks --app <app_id> --platform ios --platform android   # one device each
 ```
+
+`run-checks` and `list-groups` need CLI 0.80.0 or later
+(`npm install -g vibeview@latest`). They replace `run-suite`, `run-suites` and
+`list-suites`, which are deprecated.
 
 `create-test` reuses an identical test and refuses a different one with the
 same name; pass `--if-exists update` (or `new`, `fail`) to choose, and
-`--group <id>` to add it to a group. `run-test` and `run-suite` always start
-their own device and stop it afterwards; exit code 0 = passed, 1 = a test
-failed, 2 = the run couldn't run. `--mode` is `hybrid` (Smart, the default)
-or `ai` (AI only). `--platform android` runs an iOS
+`--group <id>` to add it to a group. `run-test` and `run-checks` always start
+their own device and stop it afterwards; exit code 0 = every test passed, 1 =
+a test failed, 2 = the run couldn't run or finish. `run-checks --app` also
+runs the tests of the apps linked to it, `--tests <id,id>` only those tests,
+and its `--timeout` (3600 s) is for the whole run. `--mode` is `hybrid`
+(Smart, the default) or `ai` (AI only). `--platform android` runs an iOS
 test's app on Android (same form factor), and `--retry` retries a failure
 once.
 
@@ -600,7 +608,7 @@ Dev-loop lifecycle commands (not registry verbs, but needed for every run):
 | `vibeview stop <session-id>` | End any session by id — one created through the API, the sandbox, or a collaboration link. |
 | `dev-reload` | Roku only: re-package, upload and restart the channel in the detached session (the `r` key of the foreground loop). |
 | `vibeview feedback <bug\|friction\|idea> "<summary>"` | Send the VibeView team a report about VibeView itself (not your app), only after the user OKs it: `--details`, `--session` (defaults to the detached session, if any), `--quote` (the user's own words). Works with no session. |
-| `create-test` / `run-test` / `list-suites` / `run-suite` | Tests from a shell (section 5). |
+| `create-test` / `run-test` / `list-groups` / `run-checks` | Tests from a shell (section 5). |
 | `whoami` | Show the signed-in account and organization. |
 
 The CLI also has store-submission commands (`submit`, `submissions`,
@@ -632,7 +640,7 @@ steps the CLI does with plain shell commands:
 | `stop_session` | `session_id` (required) | Stop any session by id. The MCP equivalent of `vibeview stop <session-id>`. Says so when the session had already ended. |
 | `create_test` | `app`, `name`, `steps` (required), `group`, `if_exists` | Create a test from plain-language steps, one per line (a check is a step starting with "Verify"). Returns the test id for `run_test`. An identical existing test is reused and a different one with the same name refused, unless `if_exists` is `update`, `new` or `fail`. |
 | `run_test` | `test` (required), `session_id`, `device_model`, `ai_use`, `start_from_current_screen` | Run a saved test. With `session_id` it runs on a session you hold; without it, VibeView always starts a new device, runs the test and stops it (it never uses your `dev_start` session). `ai_use`: `smart` (default) or `ai_only`. Returns a run id for `get_run`. |
-| `run_group` | `group` (required), `session_id`, `device_model`, `ai_use`, `start_from_current_screen` | Run every test of a group in order, on `session_id` or, without it, on a new device VibeView starts (never your `dev_start` session). Returns a run id for `get_run`. |
+| `run_group` | `group` (required), `app`, `session_id`, `device_model`, `ai_use`, `start_from_current_screen` | Run every test of a group in order, on `session_id` (one group id) or, without it, on a new device VibeView starts (never your `dev_start` session). With `app`, `group` is a group's id or name, or a list of up to 20 run one after another. Returns a run id for `get_run`. |
 | `get_run` | `run_id` (required) | A run's status and, when a test failed, which step and why. |
 | `get_plan` | — | Your plan, this month's usage and its limits (devices and cloud builds at once with how many are in use or running, session length, streaming and build minutes, storage). The MCP equivalent of the plan lines of `vibeview whoami` (`structuredContent` is its `--json` `plan` object). A read: it starts nothing and doesn't keep a session alive. Read it before starting several sessions or builds; see section 2.1. |
 | `dev_reload` | — | Roku only: re-package, upload and restart the channel in the held session (or this project's `vibeview dev --detach` session). The MCP equivalent of `vibeview dev-reload`. |
