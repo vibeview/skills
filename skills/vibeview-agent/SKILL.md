@@ -389,6 +389,10 @@ month's usage and every limit.
   battery and full Wi-Fi and cellular signal, kept for the rest of the session
   (`set-status-bar default` puts the real one back). iOS phones and tablets
   only.
+- Use `set-text-size largest` to check that the app's screens hold up at the
+  biggest text a person can choose (`smallest`, `default`, or `--step <n>`
+  counted from 1: 12 steps on iOS, 8 on Android). Kept for the rest of the
+  session. Phones, tablets and foldables; not on TV.
 - Use `open-url` to jump straight to a deep link instead of navigating by
   hand:
   ```bash
@@ -583,6 +587,7 @@ human-readable text.
 | `shake` | — | Shake the device once, like the dashboard's Shake button, to open an app's shake-triggered menus (a bug-report screen, the React Native developer menu in a debug build). Phones, tablets and foldables; not on TV or embed sessions. |
 | `set-language` | `<tag\|default>` | Restart the app in another language (`de`, `pt-BR`, …) or the device's (`default`). Only the app changes. iPhone, iPad, Apple TV, Android 13+; not Roku or embed sessions. |
 | `set-status-bar` | `<clean\|default>` | Show the clean screenshot status bar (9:41, full battery and signal) or the device's own. iOS phones and tablets only. |
+| `set-text-size` | `<smallest\|default\|largest>` or `--step <n>` | Set the device's text size: a named size or an exact step from 1 (12 on iOS, 8 on Android) — pass exactly one. Reports the step it set. Phones, tablets and foldables; not on TV. |
 | `set-location` | `--lat <n> --lon <n>` | Set the device's simulated GPS position (decimal degrees; west and south are negative) for location-based flows. Phones, tablets and foldables; not on TV. |
 | `wait` | `[--ms <n>]` | Wait for a specified number of seconds before continuing (default: 2s). |
 | `find` | `<text>` `[--below <text>] [--above <text>] [--near <text>]` | Find an element by text with optional spatial constraints. |
