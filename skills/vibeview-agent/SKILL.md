@@ -536,6 +536,13 @@ apart) rather than calling it back to back. With a shell, prefer
 `session_id` runs on a session you hold, the device you are driving; without it, it starts and stops its own device.
 `run_group` always starts and stops its own device. See section 8.
 
+After a change, ask VibeView to look at the app: `explore` (optionally with a
+`goal`) or `map_app`, then `get_explore`. A run takes its minutes plus any
+wait for a device, so call `get_explore` a few minutes apart. From a shell,
+`vibeview explore --app <id>` (add `--map` for Map the app) waits for the
+result and exits 1 on new findings. Judging findings (Bug, Not a bug) stays on
+the run page.
+
 ## 6. Cleanup
 
 **Always** stop the session when done verifying — a running session bills
@@ -647,6 +654,9 @@ steps the CLI does with plain shell commands:
 | `run_test` | `test` (required), `session_id`, `device_model`, `ai_use`, `start_from_current_screen` | Run a saved test. With `session_id` it runs on a session you hold; without it, VibeView always starts a new device, runs the test and stops it (it never uses your `dev_start` session). `ai_use`: `smart` (default) or `ai_only`. Returns a run id for `get_run`. |
 | `run_group` | `group` (required), `app`, `device_model`, `ai_use` | Run every test of a group, or of several groups, in one run. It always starts its own device and stops it afterwards (never a session you hold; to run on that, use `run_test` with `session_id`, one test at a time). With `app`, `group` is a group's id or name, or a list of up to 20. Returns a run id for `get_run`. |
 | `get_run` | `run_id` (required) | A run's status and, when a test failed, which step and why. |
+| `explore` | `app` (required), `build`, `device_model`, `minutes`, `goal`, `model` | Start an Explore run: VibeView's AI uses the app on a device of its own for `minutes` (5, 10, 20, 30, 40 or 60) and reports what looks broken; `goal` says what to look at. `model`: `default` or `stronger`. Returns the run id and page at once. The MCP equivalent of `vibeview explore`. |
+| `map_app` | `app` (required), `build`, `device_model`, `minutes`, `model` | Start a Map the app run: walks every screen to build the app's screen map (no goal; 30 minutes by default). The MCP equivalent of `vibeview explore --map`. |
+| `get_explore` | `run_id` (required) | An Explore or Map the app run's status or why it stopped, each finding with its label (new, came back, known) and link, and for Map the app the screens it reached. |
 | `get_plan` | — | Your plan, this month's usage and its limits (devices and cloud builds at once with how many are in use or running, session length, streaming and build minutes, storage). The MCP equivalent of the plan lines of `vibeview whoami` (`structuredContent` is its `--json` `plan` object). A read: it starts nothing and doesn't keep a session alive. Read it before starting several sessions or builds; see section 2.1. |
 | `dev_reload` | — | Roku only: re-package, upload and restart the channel in the held session (or this project's `vibeview dev --detach` session). The MCP equivalent of `vibeview dev-reload`. |
 
