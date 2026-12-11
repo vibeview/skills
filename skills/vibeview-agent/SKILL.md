@@ -194,13 +194,15 @@ verifying a change.
    tablet.
 3. Parse the `session_ready` line from stdout:
    ```json
-   {"event":"session_ready","session_id":"...","url":"...","pid":1234,"build":{...}}
+   {"event":"session_ready","session_id":"...","url":"...","pid":1234,"build":{...},"device":{...}}
    ```
    Use `session_id` as `--session <id>` on every verb below. The event
    fires once the session accepts commands (device up, app installed) —
    no need to poll `dev-status` first. If every device is busy, it waits in
-   the queue first (`queued` events) rather than failing. `build` says which
-   build was installed (`build.build`), why (`build.reason`: it prefers a
+   the queue first (`queued` events) rather than failing. `device` says what
+   it runs on (`model`, `os_version`); record it with your results. `build`
+   says which build was installed (`build.build`: id, version, build number),
+   on a dev loop with Metro also why (`build.reason`: it prefers a
    debug build of the project's own app version over a newer one of another
    version), and the newest debug build of each other version
    (`build.other_debug_builds`). If the app shows a red error screen right
@@ -334,9 +336,11 @@ month's usage and every limit.
   messages (not full system logs, and not Metro's terminal — native crashes
   never appear there). The response ends with a `cursor`; pass it back as
   `--since` to see only lines that arrived after your last read, which is
-  the natural loop for "did my action log what I expected".
+  the natural loop for "did my action log what I expected". One read
+  returns at most 500 lines, newest kept: read with `--since` after each
+  step rather than once at the end, or older lines are cut.
   ```bash
-  vibeview logs --session <id>                 # recent lines (default 100)
+  vibeview logs --session <id>                 # recent lines (default 100, --tail up to 500)
   vibeview logs --since 42 --session <id>      # only lines after cursor 42
   ```
 - **What the app sent and got back** (Android phone and tablet emulators,
