@@ -208,6 +208,25 @@ verifying a change.
    (For a session you attached to with `--session` instead of starting,
    the page is `https://vibeview.io/sandbox/<session_id>`.)
 
+**Handed one session (`VIBEVIEW_SESSION_ID` is set).** You are in a sandbox
+that was given one session and a token for it alone. Run a bare
+`vibeview dev --detach --json` (no `--platform`, `--app`, `--build`,
+`--model` or `--standalone`: the session has them already, and they are
+refused): it attaches to that session instead of starting one, starts Metro
+when the session uses it, and keeps the session running. Every verb below
+then acts on it with no `--session`. That token reads, holds, drives and
+stops this session only: `list-apps`, `upload-app`, `build`, `run-test` and
+the rest answer that the token has the `session` scope, which is not an
+error to retry; `dev-reload` (Roku) is refused too, since a reload uploads a
+build. Stop the session (`vibeview dev-stop`) only when all the
+work is done: you cannot start another one with this token. If a command
+says the session token no longer works, check first that the variable holds
+the whole token and that `VIBEVIEW_BASE_URL` names the server it came from;
+if so, the session has ended or the token was revoked: tell the developer, who stops the session if it is still
+running and creates a new one where their full API token is
+(`vibeview session create`). If it says the token's lifetime ran out, the
+session may still be running: tell the developer to stop it there too.
+
 Running `dev` writes two things into the project root: a `.vibeview/`
 directory (live session state, plus `local.json` with this developer's own
 flag overrides such as `--metro-port` — local machine state, never commit)
