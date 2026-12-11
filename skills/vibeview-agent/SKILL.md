@@ -623,6 +623,7 @@ human-readable text.
 | `set-text-size` | `<smallest\|default\|largest>` or `--step <n>` | Set the device's text size: a named size or an exact step from 1 (12 on iOS, 8 on Android) — pass exactly one. Reports the step it set. Phones, tablets and foldables; not on TV. |
 | `set-location` | `--lat <n> --lon <n>` | Set the device's simulated GPS position (decimal degrees; west and south are negative) for location-based flows. Phones, tablets and foldables; not on TV. |
 | `wait` | `[--ms <n>]` | Wait for a specified number of seconds before continuing (default: 2s). |
+| `run-actions` | `'<json>'` or `--file <path>` | Run a list of 1 to 20 actions in one call, e.g. `'[{"tool":"tap","args":{"text":"Search"}},{"tool":"type","args":{"text":"salt"}}]'`. Each action is one of `tap`, `long-press`, `swipe`, `scroll`, `scroll-to`, `drag`, `type`, `clear-text`, `press`, `alert`, `wait`, `wait-for`, `tap-focused`, `focus` with its arguments by name (below). They run in order; the first that fails ends the call and the rest are not run; one answer says what each did and what the screen shows at the end. Use it when you already know the next few steps. An action that names its element does not wait for the rest of the screen: after one that brings up a banner, wait for the banner (`{"tool":"wait-for","args":{"text":"..."}}`) and then for it to go (the same with `"gone":true`) before tapping under it; a `gone` wait alone can pass before the banner appears, and a banner that never appears stops the list at its wait. Close a dialog that stays with a tap. The waits in one call add up to 30 seconds at most (a `wait-for` counts its `timeout`, 10 unless given). |
 | `wait-for` | `<text>` `[--gone] [--timeout <s>] [--below <text>] [--above <text>] [--near <text>]` | Wait until an element is on screen, or with `--gone` until it is not (default 10 seconds, at most 30), then answer with what changed. Use it after an action that loads something, in place of a fixed `wait`. |
 | `find` | `<text>` `[--below <text>] [--above <text>] [--near <text>]` | Find an element by text with optional spatial constraints. |
 | `tap-focused` | `<ref>` | TV: move focus to an element and press SELECT in one step. |
@@ -650,6 +651,26 @@ Dev-loop lifecycle commands (not registry verbs, but needed for every run):
 | `create-test` / `run-test` / `list-groups` / `run-checks` | Tests from a shell (section 5). |
 | `whoami` | Show the signed-in account and organization. |
 
+The actions of a `run-actions` list take their arguments by these names
+(numbers as numbers, `gone` as `true`; `vibeview run-actions --help` prints
+the same list):
+
+| Action | `args` |
+| --- | --- |
+| `tap` | `target` (`"@e5"` or `"120,340"`) or `text`; with `text` also `below`, `above`, `near`, `timeout` |
+| `long-press` | `ref` or `text` (with `below`, `above`, `near`, `timeout`); `duration_ms` |
+| `swipe` | `direction`, `distance` |
+| `scroll` | `name` (`up`, `down`, `left` or `right`) |
+| `scroll-to` | `text`, `direction`, `max_scrolls`, `element_type` |
+| `drag` | `from`, `to`, `velocity`, `press_duration`, `hold_duration` |
+| `type` | `text` |
+| `clear-text` | none |
+| `press` | `button` |
+| `alert` | `action`, `button` |
+| `wait` | `seconds` |
+| `wait-for` | `text`, `gone`, `timeout`, `below`, `above`, `near` |
+| `tap-focused`, `focus` | `ref` |
+
 The CLI also has store-submission commands (`submit`, `submissions`,
 `testflight`) for shipping a signed production build. Leave those to the
 developer unless they ask; run `vibeview submit --help` for the current
@@ -661,9 +682,10 @@ Everything above is also exposed as MCP tools by `vibeview mcp`, so an agent
 with no shell can run the whole loop. Tool names are the CLI verbs with
 hyphens replaced by underscores (`ui_tree`, `tap`, `scroll_to`, `long_press`,
 `clear_text`, `open_url`, `tap_focused`, ...), each taking its args by name
-(`tap {ref: "e5"}` or `tap {target: "100,200"}`, `scroll_to {text: "..."}`,
+(`tap {target: "@e5"}` or `tap {target: "100,200"}`, `scroll_to {text: "..."}`,
 `drag {from: "@e5", to: "300,400"}`, `alert {action: "get"}`) plus an
-optional `session_id`.
+optional `session_id`. `run_actions {actions: [{tool, args}, ...]}` takes the
+same tool names and arguments as a list.
 
 These tools exist **only** over MCP, with no registry verb — they cover the
 steps the CLI does with plain shell commands:
