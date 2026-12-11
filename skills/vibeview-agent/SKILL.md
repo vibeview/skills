@@ -131,7 +131,10 @@ none is ahead; `limit`, the plan's builds at once), and a `queue` event
 `app_public_id`, `app_build_id` (the uploaded build it produced) and
 `launch_warning`. A non-null `launch_warning` means the build won't launch
 (for example an iOS 27 SDK build without the scene life cycle): fix that
-before running it. Exit code 0 means every build succeeded. On failure, read
+before running it. A build that failed on VibeView's side (`infra_failed`,
+not charged) is retried once automatically: its `build_finished` carries
+`retried_as`, the new build's id; follow that one with `vibeview builds logs
+<id> --follow` (which follows a retry by itself) instead of starting another. Exit code 0 means every build succeeded. On failure, read
 the log before changing anything:
 
 ```bash
