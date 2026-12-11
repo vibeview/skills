@@ -189,7 +189,9 @@ verifying a change.
    and without one it ends with `code: "no_apps"`: build or upload the app
    first. Add
    `--model "<name>"` for an exact device model (`vibeview list-devices
-   --models`) or `--device-category tablet` for a tablet.
+   --models`), `--os-version "<version>"` (e.g. `"iOS 26.4"` or `26.4`, from
+   the same list) for an OS version, or `--device-category tablet` for a
+   tablet.
 3. Parse the `session_ready` line from stdout:
    ```json
    {"event":"session_ready","session_id":"...","url":"...","pid":1234,"build":{...}}
@@ -457,6 +459,17 @@ month's usage and every limit.
   `ui-tree` afterwards — old refs are stale. On other phones and tablets
   `rotate` toggles portrait/landscape (only 90 is accepted); TV devices don't
   rotate.
+- **A new build into the running session**: to try a fix without starting a
+  new session, `vibeview install <file> --json` uploads the file as a new
+  build of the session's app and installs it into the session (`--build <id>`
+  installs an uploaded build instead; `--no-launch` skips opening it). MCP:
+  `install_build` with `file` or `build_id`. It acts on `--session`, else the
+  handed session, else the detached dev session; one install runs at a time
+  per session: the command waits for one already running, while `install_build`
+  waits up to about 30 s, then says another install is still running (try
+  again). Run `ui-tree` afterwards. A
+  session token cannot install: the person with the full token installs it,
+  or starts a session with the new build.
 - **Roku channels**: start the session with
   `vibeview dev --platform roku --detach --json` (or `dev_start` with platform
   `roku` over MCP); after an edit run `vibeview dev-reload` (MCP:
@@ -633,7 +646,7 @@ Dev-loop lifecycle commands (not registry verbs, but needed for every run):
 
 | Command | Purpose |
 |---------|---------|
-| `dev --detach --json` | Start a device + Metro-tunnel session in the background, emitting `session_ready`/`warning`/`error` JSON events on stdout. Add `--model "<name>"` to pick an exact device model. |
+| `dev --detach --json` | Start a device + Metro-tunnel session in the background, emitting `session_ready`/`warning`/`error` JSON events on stdout. Add `--model "<name>"` to pick an exact device model, `--os-version "<version>"` an OS version. |
 | `dev --build <id>` | Run that uploaded build instead of the app's newest debug build (combine with `--app`, `--platform`, `--model`, `--detach --json`). Only a debug build (kind `debug` in `list-builds`) is accepted, including a debug build with its JS bundle embedded; a release build is refused (run it with `--standalone`). Not on Roku. |
 | `dev --build` | With no id: run the `development` profile's build command on this machine, upload the result, then start the session. Needs the local toolchain (Xcode for iOS); use `build --cloud` otherwise. |
 | `dev --standalone` | Run a build as it is, with no Metro and no tunnel: a release or preview build, or any non-React Native app. With `--build <id>` that build; without, the app's newest release build. Not on Roku. |
@@ -646,6 +659,7 @@ Dev-loop lifecycle commands (not registry verbs, but needed for every run):
 | `dev-status` | Check on the current project's detached dev session. |
 | `dev-stop` | End the current project's detached dev session. |
 | `vibeview stop <session-id>` | End any session by id — one created through the API, the sandbox, or a collaboration link. |
+| `install [file]` | Install a build into the running session without a new session: `<file>` is uploaded as a new build of the session's app first, or `--build <id>` installs an uploaded build. `--session <id>`, `--no-launch`, `--json`. |
 | `dev-reload` | Roku only: re-package, upload and restart the channel in the detached session (the `r` key of the foreground loop). |
 | `vibeview feedback <bug\|friction\|idea> "<summary>"` | Send the VibeView team a report about VibeView itself (not your app), only after the user OKs it: `--details`, `--session` (defaults to the detached session, if any), `--quote` (the user's own words). Works with no session. |
 | `create-test` / `run-test` / `list-groups` / `run-checks` | Tests from a shell (section 5). |
@@ -694,7 +708,7 @@ steps the CLI does with plain shell commands:
 |----------|------|---------|
 | `upload_app` | `file` (required path), `name`, `keep` | Upload a build (zipped iOS/tvOS simulator `.app`, Android/Android TV `.apk`, Roku channel `.zip`, Samsung TV `.wgt`, LG TV `.ipk`). The MCP equivalent of `vibeview upload-app`, so getting the app onto a device needs no shell. Returns the `app_id` to pass to `dev_start`. `keep: true` turns Keep on for the build (works with a CI-only token). For an app that keeps its newest builds, also returns `keep_newest` and the `removed_builds` the upload removed. |
 | `list_apps` | `platform` | List the org's apps (app id, name, platform, bundle id, `is_sample`). The MCP equivalent of `vibeview list-apps` — use it to find an app someone else uploaded. |
-| `dev_start` | `platform` (required: `ios`/`android`/`tvos`/`androidtv`/`roku`), `app`, `metro_port`, `model`, `build_id`, `standalone` | Start a session held open by the MCP server. The MCP equivalent of `vibeview dev --detach`; `model` picks an exact device model (e.g. `"iPhone Duo"`); `build_id` runs that build instead of the newest debug one (see `list_builds`). `standalone: true` runs any build as it is with no Metro — a release or preview build, or a non-React Native app (without `build_id`: the newest release build). An app for another platform is refused before a device is taken. Returns `page_url` — relay it to the developer immediately, same as step 4 of section 2 — the device it got (model, OS, category; posture and lit screen on a foldable), and the build it installed (id, version, upload time) with the app's other debug builds. It chooses the build the way `vibeview dev` does (a debug build of the project's own version over a newer one of another version) and says when it can't read the project's version. A red error screen right after start ("React Native version mismatch", or "undefined is not a function" in a native module) may mean the build was made from other native code: try one of the listed other builds with `build_id`. While every device is busy it waits in the queue, sending progress. |
+| `dev_start` | `platform` (required: `ios`/`android`/`tvos`/`androidtv`/`roku`), `app`, `metro_port`, `model`, `os_version`, `build_id`, `standalone` | Start a session held open by the MCP server. The MCP equivalent of `vibeview dev --detach`; `model` picks an exact device model (e.g. `"iPhone Duo"`); `os_version` an OS version (e.g. `"iOS 26.4"` or `"26.4"`, from `list_device_models`); `build_id` runs that build instead of the newest debug one (see `list_builds`). `standalone: true` runs any build as it is with no Metro — a release or preview build, or a non-React Native app (without `build_id`: the newest release build). An app for another platform is refused before a device is taken. Returns `page_url` — relay it to the developer immediately, same as step 4 of section 2 — the device it got (model, OS, category; posture and lit screen on a foldable), and the build it installed (id, version, upload time) with the app's other debug builds. It chooses the build the way `vibeview dev` does (a debug build of the project's own version over a newer one of another version) and says when it can't read the project's version. A red error screen right after start ("React Native version mismatch", or "undefined is not a function" in a native module) may mean the build was made from other native code: try one of the listed other builds with `build_id`. While every device is busy it waits in the queue, sending progress. |
 | `list_device_models` | `device_type` | List the device models you can start (model, OS, platform, category, `foldable` marker, and how many are free/busy). The MCP equivalent of `vibeview list-devices --models`. |
 | `list_builds` | `app` (required) | List an app's uploaded builds with their kind (`debug`/`release`/`unknown`) and retention (`expired_reason` is `keep_newest` for a build the app's keep-newest setting removed). The MCP equivalent of `vibeview list-builds`. |
 | `keep_newest_builds` | `app` (required), `count`, `confirm_removing` | Show (no `count`; any token) or set how many of its newest builds an app keeps: `count` 1 to 500, or 0 to keep every build. Use it when the developer asks to limit an app's builds, or after an upload or build is refused for build storage; never set it on your own. A count that removes builds changes nothing and returns `confirmation_required` with how many builds and bytes: tell the developer, and only if they agree call again with `confirm_removing` set to that number of builds. If the number changed meanwhile, nothing is removed and the new numbers come back. Builds with Keep on, and builds in use, stay. Setting it needs a Developer or Admin and a full-access token. The MCP equivalent of `vibeview keep-newest`. |
@@ -708,6 +722,7 @@ steps the CLI does with plain shell commands:
 | `map_app` | `app` (required), `build`, `device_model`, `minutes`, `model` | Start a Map the app run: walks every screen to build the app's screen map (no goal; 30 minutes by default). The MCP equivalent of `vibeview explore --map`. |
 | `get_explore` | `run_id` (required) | An Explore or Map the app run's status or why it stopped, each finding with its label (new, came back, known) and link, and for Map the app the screens it reached. |
 | `get_plan` | — | Your plan, this month's usage and its limits (devices and cloud builds at once with how many are in use or running, session length, streaming and build minutes, storage). The MCP equivalent of the plan lines of `vibeview whoami` (`structuredContent` is its `--json` `plan` object). A read: it starts nothing and doesn't keep a session alive. Read it before starting several sessions or builds; see section 2.1. |
+| `install_build` | `build_id` or `file`, `launch`, `session_id` | Install a build into the running session without a new session: `build_id` (from `list_builds`) or `file` (uploaded first as a new build of the session's app). Returns once installed and, unless `launch` is false, opened; call `ui_tree` next. One install at a time per session: it waits up to about 30 s for one already running, then says another install is still running (try again). The MCP equivalent of `vibeview install`. |
 | `dev_reload` | — | Roku only: re-package, upload and restart the channel in the held session (or this project's `vibeview dev --detach` session). The MCP equivalent of `vibeview dev-reload`. |
 
 If the held session ends elsewhere (dashboard, idle timeout, failure), the
