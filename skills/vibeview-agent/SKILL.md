@@ -222,8 +222,9 @@ that was given one session and a token for it alone. Run a bare
 refused): it attaches to that session instead of starting one, starts Metro
 when the session uses it, and keeps the session running. Every verb below
 then acts on it with no `--session`. That token reads, holds, drives and
-stops this session only: `list-apps`, `upload-app`, `build`, `run-test` and
-the rest answer that the token has the `session` scope, which is not an
+stops this session, and installs builds of this session's own app into it
+(`vibeview install <file>` or `--build <id>`, MCP `install_build`), nothing
+wider: `list-apps`, `upload-app`, `build`, `run-test` and the rest answer that the token has the `session` scope, which is not an
 error to retry; `dev-reload` (Roku) is refused too, since a reload uploads a
 build. Stop the session (`vibeview dev-stop`) only when all the
 work is done: you cannot start another one with this token. If a command
@@ -471,9 +472,9 @@ month's usage and every limit.
   handed session, else the detached dev session; one install runs at a time
   per session: the command waits for one already running, while `install_build`
   waits up to about 30 s, then says another install is still running (try
-  again). Run `ui-tree` afterwards. A
-  session token cannot install: the person with the full token installs it,
-  or starts a session with the new build.
+  again). Run `ui-tree` afterwards. With a
+  session token it installs only builds of the session's own app; ids come
+  from a file install's answer or the "Build not found" answer's list.
 - **Roku channels**: start the session with
   `vibeview dev --platform roku --detach --json` (or `dev_start` with platform
   `roku` over MCP); after an edit run `vibeview dev-reload` (MCP:
