@@ -302,6 +302,22 @@ month's usage and every limit.
   vibeview scroll down --session <id>
   vibeview press back --session <id>
   ```
+- **Send the steps you already know as one list**, not one command each:
+  ```bash
+  vibeview run-actions '[
+    {"tool": "tap", "args": {"text": "Search"}},
+    {"tool": "type", "args": {"text": "salt"}},
+    {"tool": "tap", "args": {"text": "The Salt Line"}}
+  ]' --session <id>
+  ```
+  The steps run in order, the first that fails ends the list, and one answer
+  says what each did and what the screen shows at the end. Name elements by
+  their text, so each step waits for its own element. Use single commands
+  when you must see the screen before you can choose the next step.
+  **Controls that hide by themselves need a list**: a video player shows its
+  Back and Pause for a few seconds after a tap, so `tap` the screen and `tap`
+  the control in one list. Sent as two commands, the control has often
+  hidden again before the second one arrives ("No element matching").
 - **Read the observation in every response before deciding the next
   action.** Every mutating verb returns one of: screen unchanged, a
   `+`/`~`/`-` diff with fresh `@e` refs, a full tree, or an "unavailable"
