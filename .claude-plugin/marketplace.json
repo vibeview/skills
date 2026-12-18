@@ -5,7 +5,7 @@
     "email": "support@vibeview.io",
     "url": "https://vibeview.io"
   },
-  "description": "Skills and MCP server for driving live iOS, Android, Apple TV, Android TV and Roku devices and web apps in the cloud: install a build, tap through it, read the UI tree, take screenshots, run tests, and verify a change actually works.",
+  "description": "Skills and MCP server for driving iOS simulators, Android emulators, Apple TV and Android TV simulators, real Roku devices, real Samsung, LG, Philips and Hisense TVs, and web apps in the cloud: install a build, tap through it, read the UI tree, take screenshots, run tests, and verify a change actually works.",
   "plugins": [
     {
       "name": "vibeview",
@@ -26,7 +26,12 @@
         "simulator",
         "emulator",
         "testing",
-        "mcp"
+        "mcp",
+        "roku",
+        "smart-tv",
+        "tizen",
+        "webos",
+        "ai-agents"
       ],
       "category": "testing",
       "skills": [

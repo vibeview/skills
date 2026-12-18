@@ -1,6 +1,6 @@
 {
   "name": "vibeview",
-  "description": "Drive live iOS, Android, Apple TV, Android TV and Roku devices and web apps in the cloud from a coding agent: install a build, tap through it, read the UI tree and logs, take screenshots, run tests, verify the change.",
+  "description": "Drive iOS simulators, Android emulators, Apple TV and Android TV simulators, real Roku devices, real Samsung, LG, Philips and Hisense TVs, and web apps in the cloud from a coding agent, with no Mac or local simulator: install a build, tap through it, read the UI tree and logs, take screenshots, run tests, verify the change.",
   "version": "0.105.0",
   "author": {
     "name": "VibeView",
@@ -21,6 +21,11 @@
     "simulator",
     "emulator",
     "testing",
-    "mcp"
+    "mcp",
+    "roku",
+    "smart-tv",
+    "tizen",
+    "webos",
+    "ai-agents"
   ]
 }
