@@ -642,7 +642,11 @@ Anything longer is a list of steps:
   tests that each check one thing. A test starts from clean app data by
   default, so repeat a short setup, such as signing in, in each.
 - **Say what to find, not how to move.** "Scroll down until 'Order #1042' is
-  visible", not "Swipe up with short swipes three times".
+  visible", not "Swipe up with short swipes three times"; "Go to the next
+  intro page", not a swipe direction. In a test, "scroll down" names the
+  content you want to see and "swipe left" names the finger's direction.
+  With the CLI, `swipe`'s direction names the content instead: `swipe right`
+  brings in the next page, the move a test step calls "swipe left".
 - **Wait with a check.** "Verify the order list has loaded", not "Wait 20
   seconds".
 - **Use test data that does not go stale**: no codes that expire, dates that
@@ -729,8 +733,8 @@ human-readable text.
 | `tap` | `<target>` or `--text <text>` `[--below <text>] [--above <text>] [--near <text>] [--timeout <s>]` | Tap an element by ref (e.g. `@e5`), or coordinates (e.g. `100,200`) in the space of the tree's rects and the screenshot's pixels, or by its text: `--text "Sign in"` taps the element with that text, found as `find` finds it except that a button wins over a plain label outside it with the same words, waiting up to 5 seconds for it to appear, with no `ui-tree` read first (phones and tablets). |
 | `hover` | `<target>` or `--x <n> --y <n>` | Desktop web only: move the mouse over an element by ref or a point and leave it there, without clicking, for menus and tooltips that open on hover. Read the screen again before clicking what it opened. |
 | `long-press` | `<ref>` or `--text <text>` `[--ms <n>]` | Long-press (touch and hold) an element by its ref, or by its text as `tap --text` does. |
-| `swipe` | `<direction>` `[--distance <short\|medium\|long>]` | Perform a scrollbar-semantic swipe gesture in one of four directions. |
-| `scroll` | `<direction>` | Scroll up, down, left or right. Sends wheel input in a desktop browser or on an LG TV. |
+| `swipe` | `<direction>` `[--distance <short\|medium\|long>]` | Swipe; the direction names the content to reveal. To scroll, use scroll. |
+| `scroll` | `<direction>` | Scroll the view up, down, left or right: the command for scrolling. Sends wheel input in a desktop browser or on an LG TV. |
 | `scroll-to` | `<text>` `[--direction <up\|down\|left\|right>] [--max-scrolls <n>] [--element-type <type>]` | Scroll until an element matching the text is visible. Stops at end of list. |
 | `drag` | `<from>` `<to>` `[--velocity <n>] [--press-ms <n>] [--hold-ms <n>]` | Drag between two points, each an `@ref` or `x,y`. The only precise two-point gesture. |
 | `alert` | `<get\|accept\|dismiss>` `[--button <label>]` | Inspect or respond to a system alert on iOS or Apple TV. |
