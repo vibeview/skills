@@ -453,6 +453,11 @@ month's usage and every limit.
 - Use `set-location --lat 51.5074 --lon -0.1278` to place the device before
   a location-based flow (maps, store finders, region-gated screens); the app
   reads it like a GPS fix. Not on TV.
+- Use `set-camera ./ticket.png` before a flow that opens the camera (a code
+  scanner, a document or profile photo): the app's camera sees that picture or
+  video until you change it or the session ends. `set-camera off` goes
+  back to no picture: the camera shows a card that says "No picture set for
+  this camera". Over MCP the path is one on the machine running the server.
 - Use `set-language <tag>` (`de`, `ja`, `pt-BR`, … or `default`) to restart the
   app in another language — for checking translations or localized
   screenshots. Only the app changes; old refs are stale after it. iPhone, iPad,
@@ -752,6 +757,7 @@ human-readable text.
 | `set-network-condition` | `<normal\|offline>` | Switch the device's network: `offline` to check how the app handles no connection, `normal` to put it back. Phones and tablets (iOS and Android). |
 | `background-app` | `[--seconds <1-30>]` | Send the app to the background, as a person pressing Home does. With `--seconds` it comes back by itself; without, it stays there until `foreground-app`, so a longer wait is yours. An app that crashed meanwhile is an error that says so; one that was no longer running starts again, and the answer says that. iOS, Apple TV, Android and Android TV simulators and emulators; not on embed sessions. |
 | `foreground-app` | — | Bring the app back from the background as it was left, without restarting it. |
+| `set-camera` | `<file\|name\|off>` `[--name] [--no-loop]` | Show the app a picture or video as the device's camera: a local PNG, JPEG, MP4 or MOV file (uploaded for this session only), the name of a picture in the library, or `off` for no picture. `--name` reads the value as a library name even when a file has it; `--no-loop` plays a video once and keeps its last frame on. iPhone, iPad, and phones and tablets on Android 14 to 17; not on embed sessions. |
 | `set-language` | `<tag\|default>` | Restart the app in another language (`de`, `pt-BR`, …) or the device's (`default`). Only the app changes. iPhone, iPad, Apple TV, Android 13+; not Roku or embed sessions. |
 | `set-status-bar` | `<clean\|default>` | Show the clean screenshot status bar (9:41, full battery and signal) or the device's own. iOS phones and tablets only. |
 | `set-text-size` | `<smallest\|default\|largest>` or `--step <n>` | Set the device's text size: a named size or an exact step from 1 (12 on iOS, 8 on Android) — pass exactly one. Reports the step it set. Phones, tablets and foldables; not on TV. |
@@ -783,6 +789,7 @@ Dev-loop lifecycle commands (not registry verbs, but needed for every run):
 | `dev-status` | Check on the current project's detached dev session. |
 | `dev-stop` | End the current project's detached dev session. |
 | `vibeview stop <session-id>` | End any session by id — one created through the API, the sandbox, or a collaboration link. |
+| `camera-media add <file>` / `list` / `remove <name>` | The organization's library of camera pictures and videos, shown by name with `set-camera`. `add` takes a PNG or JPEG up to 10 MB or an MP4 or MOV up to 50 MB and 60 seconds; `--name` names it, `--replace` swaps the file of a name that exists. Needs a full API token, not a session token. |
 | `session list` | List a page, newest first. Filter with `--status`, `--platform` (both repeatable), `--source`, `--app`, `--mine`, `--search`. Use `--limit`, `--offset`, `--json`. |
 | `session share <id>` | Show status, `--enable`, `--disable`, or `--regenerate`. Issue a link with `--role <view\|control>` and `--ttl <seconds>` (60–86400). |
 | `session token <id>` | Mint for an existing owned session using full-access credentials. Use `--out <path>` for a new private file, and `--ttl <seconds>` (60–86400) for a shorter lifetime. Without `--out` it prints the credential. |
