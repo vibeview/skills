@@ -680,6 +680,27 @@ When the error points at none of these, ask the developer before running the
 test once more, unchanged, rather than rewriting it: a failed test often
 passes on its next run, and edits made on a guess do no better.
 
+### Recording a clip for a pull request
+
+To show a change, record a clip of the part worth showing and attach it.
+Needs CLI 0.109.0 or later (`npm install -g vibeview@latest`):
+```bash
+vibeview record start
+# ... drive the app through the change ...
+dir=$(mktemp -d)
+vibeview record stop -o "$dir/clip.mp4" &&
+  gh pr comment --attach "$dir/clip.mp4" --body "What the change does"
+```
+`record stop` waits while the clip is saved, then prints the file's path,
+size and length. If it says the clip is still being saved, run it again.
+Keep clips short: GitHub takes 10 MB a video on a free account. Attaching
+needs `gh` 2.99.0+ signed in as a person (the Actions `GITHUB_TOKEN` is
+refused). `vibeview stop`/`dev-stop` save a clip started from this project
+before ending the session. A clip whose picture changed size (the device was
+turned) has one file per part (`clip-part2.mp4`, ...): attach every part. Over MCP:
+`record_start`, then `record_stop` (call it again while it answers `saving` or
+`downloading`); `record_get` fetches a clip again.
+
 ## 6. Cleanup
 
 **Always** stop the session when done verifying — a running session bills
@@ -865,11 +886,14 @@ Other tools cover session, app and run management:
 | `list_device_models` | `device_type` | List the device models you can start (model, OS, platform, category, `foldable` marker, and how many are free/busy). The MCP equivalent of `vibeview list-devices --models`. |
 | `list_builds` | `app` (required) | List an app's uploaded builds with their kind (`debug`/`release`/`unknown`) and retention (`expired_reason` is `keep_newest` for a build the app's keep-newest setting removed). The MCP equivalent of `vibeview list-builds`. |
 | `keep_newest_builds` | `app` (required), `count`, `confirm_removing` | Show (no `count`; any token) or set how many of its newest builds an app keeps: `count` 1 to 500, or 0 to keep every build. Use it when the developer asks to limit an app's builds, or after an upload or build is refused for build storage; never set it on your own. A count that removes builds changes nothing and returns `confirmation_required` with how many builds and bytes: tell the developer, and only if they agree call again with `confirm_removing` set to that number of builds. If the number changed meanwhile, nothing is removed and the new numbers come back. Builds with Keep on, and builds in use, stay. Setting it needs a Developer or Admin and a full-access token. The MCP equivalent of `vibeview keep-newest`. |
-| `dev_stop` | — | Stop the session `dev_start` started. The MCP equivalent of `vibeview dev-stop`. Says "no dev session was running" when there was none. |
+| `dev_stop` | — | Stop the session `dev_start` started. The MCP equivalent of `vibeview dev-stop`. Says "no dev session was running" when there was none. Saves a clip started from this project first, as `stop_session` does. |
 | `list_sessions` | `status`, `platform`, `source`, `app`, `mine`, `search`, `limit`, `offset` | List organization sessions, newest first. |
 | `session_share` | `session_id` (required), `action`, `role`, `ttl` | Show status (default), enable, update, regenerate or disable. |
 | `create_session_token` | `session_id` and `destination` (required), `ttl` | Save a token for an existing owned session to a new file in a private directory. The result gives the path and expiry. |
-| `stop_session` | `session_id` (required) | Stop any session by id. The MCP equivalent of `vibeview stop <session-id>`. Says so when the session had already ended. |
+| `stop_session` | `session_id` (required) | Stop any session by id. The MCP equivalent of `vibeview stop <session-id>`. Says so when the session had already ended. Saves a clip started from this project first (within 25 s): its `clip` has `clip_id`, `path` and `status`; with `downloading: true`, call `record_get` with that `clip_id`. |
+| `record_start` | `session_id`, `name`, `path` (ends in .mp4) | Start a clip of the session. One at a time; a clip already started by you is reported, not an error. |
+| `record_stop` | `session_id`, `clip_id`, `path`, `overwrite` | Stop the clip and save the MP4; answers within 25 s. On `status: saving`, or `downloading: true` (ready, still downloading here, no path yet), call it again: it picks up the same download. Never replaces an existing file unless `overwrite` is true. |
+| `record_get` | `session_id`, `clip_id` (default `current`), `path`, `overwrite` | Save a clip that is ready; answers within 25 s, and on `downloading: true` call it again with that `clip_id`. `stop_session` and `dev_stop` save a clip started from this project first. |
 | `create_test` | `app`, `name`, `steps` (required), `group`, `if_exists` | Create a test from plain-language steps, one per line (a check is a step starting with "Verify"). Returns the test id for `run_test`. An identical existing test is reused and a different one with the same name refused, unless `if_exists` is `update`, `new` or `fail`. |
 | `run_test` | `test` (required), `session_id`, `device_model`, `ai_use`, `start_from_current_screen`, `test_data`, `secret_env`, `launch_params`, `app_clip_url`, `deploy`, `local`, `local_ports` | Run a saved test and get a run ID for `get_run`. With `session_id`, use the existing session and leave it open when the run ends. Without it, VibeView starts a new device and stops it when done. `device_model`, `test_data`, `secret_env`, `deploy`, `local` and `local_ports` require a new device. `launch_params` and `app_clip_url` work on either path and apply when the test opens the app. Use `secret_env` to name environment variables for secret test data. `ai_use` accepts `smart` (default) or `ai_only`. |
 | `run_group` | `group` (required), `app`, `device_model`, `ai_use`, `test_data`, `secret_env`, `deploy` | Run every test of a group, or of several groups, in one run. `test_data` and `secret_env` as for `run_test`. It always starts its own device and stops it afterwards (never a session you hold; to run on that, use `run_test` with `session_id`, one test at a time). With `app`, `group` is a group's id or name, or a list of up to 20. Returns a run id for `get_run`. |
