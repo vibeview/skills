@@ -701,6 +701,10 @@ turned) has one file per part (`clip-part2.mp4`, ...): attach every part. Over M
 `record_start`, then `record_stop` (call it again while it answers `saving` or
 `downloading`); `record_get` fetches a clip again.
 
+A whole session is recorded too unless an admin turned it off. Once it has
+ended, `vibeview session recording get <session-id> -o <path>` saves it as
+one MP4 (CLI 0.111.0 or later); a clip of the moment is smaller to attach.
+
 ## 6. Cleanup
 
 **Always** stop the session when done verifying — a running session bills
