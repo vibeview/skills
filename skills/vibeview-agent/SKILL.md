@@ -701,6 +701,12 @@ turned) has one file per part (`clip-part2.mp4`, ...): attach every part. Over M
 `record_start`, then `record_stop` (call it again while it answers `saving` or
 `downloading`); `record_get` fetches a clip again.
 
+Before you attach a clip, check `end_missing` (in `--json`, the MCP result
+and the `clip` of `stop_session`/`dev_stop`; CLI 0.112.0 or later), or the
+line "Part of this recording may be missing." under the saved file. When it
+is `true`, part of the clip may be missing: watch it, and record again if
+the moment you need is not in it. Never judge this by `ended_reason`.
+
 A whole session is recorded too unless an admin turned it off. Once it has
 ended, `vibeview session recording get <session-id> -o <path>` saves it as
 one MP4 (CLI 0.111.0 or later); a clip of the moment is smaller to attach.
@@ -894,9 +900,9 @@ Other tools cover session, app and run management:
 | `list_sessions` | `status`, `platform`, `source`, `app`, `mine`, `search`, `limit`, `offset` | List organization sessions, newest first. |
 | `session_share` | `session_id` (required), `action`, `role`, `ttl` | Show status (default), enable, update, regenerate or disable. |
 | `create_session_token` | `session_id` and `destination` (required), `ttl` | Save a token for an existing owned session to a new file in a private directory. The result gives the path and expiry. |
-| `stop_session` | `session_id` (required) | Stop any session by id. The MCP equivalent of `vibeview stop <session-id>`. Says so when the session had already ended. Saves a clip started from this project first (within 25 s): its `clip` has `clip_id`, `path` and `status`; with `downloading: true`, call `record_get` with that `clip_id`. |
+| `stop_session` | `session_id` (required) | Stop any session by id. The MCP equivalent of `vibeview stop <session-id>`. Says so when the session had already ended. Saves a clip started from this project first (within 25 s): its `clip` has `clip_id`, `path`, `status` and `end_missing`; with `downloading: true`, call `record_get` with that `clip_id`. |
 | `record_start` | `session_id`, `name`, `path` (ends in .mp4) | Start a clip of the session. One at a time; a clip already started by you is reported, not an error. |
-| `record_stop` | `session_id`, `clip_id`, `path`, `overwrite` | Stop the clip and save the MP4; answers within 25 s. On `status: saving`, or `downloading: true` (ready, still downloading here, no path yet), call it again: it picks up the same download. Never replaces an existing file unless `overwrite` is true. |
+| `record_stop` | `session_id`, `clip_id`, `path`, `overwrite` | Stop the clip and save the MP4; answers within 25 s. On `status: saving`, or `downloading: true` (ready, still downloading here, no path yet), call it again: it picks up the same download. Never replaces an existing file unless `overwrite` is true. `end_missing: true`: part of the clip may be missing. |
 | `record_get` | `session_id`, `clip_id` (default `current`), `path`, `overwrite` | Save a clip that is ready; answers within 25 s, and on `downloading: true` call it again with that `clip_id`. `stop_session` and `dev_stop` save a clip started from this project first. |
 | `create_test` | `app`, `name`, `steps` (required), `group`, `if_exists` | Create a test from plain-language steps, one per line (a check is a step starting with "Verify"). Returns the test id for `run_test`. An identical existing test is reused and a different one with the same name refused, unless `if_exists` is `update`, `new` or `fail`. |
 | `run_test` | `test` (required), `session_id`, `device_model`, `ai_use`, `start_from_current_screen`, `test_data`, `secret_env`, `launch_params`, `app_clip_url`, `deploy`, `local`, `local_ports` | Run a saved test and get a run ID for `get_run`. With `session_id`, use the existing session and leave it open when the run ends. Without it, VibeView starts a new device and stops it when done. `device_model`, `test_data`, `secret_env`, `deploy`, `local` and `local_ports` require a new device. `launch_params` and `app_clip_url` work on either path and apply when the test opens the app. Use `secret_env` to name environment variables for secret test data. `ai_use` accepts `smart` (default) or `ai_only`. |
