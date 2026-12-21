@@ -733,6 +733,75 @@ vibeview stop <session-id>
 
 ## 7. Command reference
 
+### Performance diagnostics
+
+When investigating a slowdown, call `vibeview performance --session <id>` (MCP
+`performance`) first. It reads existing CPU, memory, UI FPS and frames drawn
+samples without starting collection or extending idle time. UI FPS is how often
+the app kept up with the screen's refresh: about 60 when healthy, even on a still
+screen; it drops when the app stutters and reads 0 when it hangs. Frames drawn is
+how many new frames the app put on screen: 0 on a still screen is normal, not a
+problem. Use `--window-seconds` (1–600, default 60) and `--samples --json` when
+individual samples help. Summaries describe the returned page for the currently
+measured app (`avg_ui_fps`, `min_ui_fps`, `avg_frames_drawn`). Do not treat
+unavailable readings as zero, mix different apps, or claim a native crash/hang or
+leaking allocation from these counters alone. Keep each `--after` cursor with its
+originating session.
+
+For an interaction window, bookmark `window_end_ms` from JSON reads before and
+after the actions, then request `--start-ms <start> --end-ms <end>` (MCP
+`start_ms`/`end_ms`) without `--window-seconds`. Bounds must increase, end no later
+than server time and span at most 600 seconds. Keep them fixed when paging.
+This selects existing one-second samples; it cannot measure every animation frame.
+Use the returned `measurement` definitions for units and aggregation.
+`reported_supported` is session-reported support, which may be tentative or historical; null means unknown. It does not confirm current availability.
+Unverified fixed-window timing makes affected values unavailable and the response
+partial. JS-thread collectors are not provided.
+
+The device, its display and how each figure is measured do not change between
+reads, so they come from a separate call: `vibeview performance context --session
+<id>` (MCP `get_performance_context`). A figure the device cannot measure says
+"Not measured on this device", with the reason when there is one. Display details
+are reported as unknown when they are: Android display mode, logical
+dimensions/density and compositor identity can be cached up to 60 seconds; mode
+refresh is its rating rather than measured instantaneous adaptive cadence;
+iOS/Apple TV report cached panel geometry/scale, with refresh/DPI/renderer unknown.
+Inspect display sources, observation time and scope: compositor rendering is not
+app rendering, and current context does not prove a historical window's conditions.
+
+For a manual iOS/Apple TV simulator UI responsiveness window, use `vibeview
+ui-profile start --session <id>` (MCP `ui_profile_start`), perform the interaction,
+then `vibeview ui-profile stop --capture <capture_id> --session <id>` (MCP
+`ui_profile_stop` with `capture_id`). The UUID comes from start or `ui-profile
+status` (`ui_profile_status`). Start/Stop never relaunches the app; the window has
+no duration cutoff. Always stop it explicitly. Read status after an unconfirmed
+request; never retry start blindly. If `stop_confirmed` is false, stop that same
+capture before starting another. Results measure main-loop UI callback intervals
+(p50/p95/worst, slow callback count and worst intervals), not frames drawn, GPU
+frames or JS-thread work. Preserve gaps, source labels and unknown context in any
+conclusion. This source is specific to iOS/Apple TV simulators; it does not add
+Android frame-time support.
+
+For React Native render work in a development build, read `vibeview react-profile
+status --session <id>` (MCP `react_profile_status`) first: it reports whether the
+app can be profiled and the latest React render profile, and never attaches a
+debugger. Start with `vibeview react-profile start --session <id>
+--allow-debugger-disconnect` (MCP `react_profile_start` with
+`allow_debugger_disconnect: true`); it never relaunches the app, but it may
+disconnect a React Native debugger that is already attached, so pass that consent
+only when the user agrees (false refuses to attach). Perform the interaction, then
+`vibeview react-profile stop --capture <capture_id> --session <id>` (MCP
+`react_profile_stop` with the `capture_id` from start or status). The result is
+React commit counts and durations and component work; UI FPS, frames drawn, GPU
+frames and JS-thread work are separate measurements.
+
+For retained session history, use `vibeview performance-trace --session <id> --out
+<new-file>` or MCP `performance_trace` with an absolute `destination` on the server
+computer. Use a private directory you own (Unix mode `0700`); existing files are
+refused and downloads are capped at 64 MiB. The result is a Perfetto file path,
+not an inline payload. It exports existing counters across measured apps, not a
+native system trace or video. Do not poll these tools continuously.
+
 ### Using an existing session
 
 Use an explicit session ID before granting access or running a test on a device you did not start. `vibeview session list --mine --status active` finds your active sessions. A borrowed-session test may apply its saved start state, including resetting the app. Use `--start-from-current-screen` (MCP `start_from_current_screen: true`) to keep the state already on the screen. A CLI interruption or timeout requests run cancellation once the run ID is known. Keep the borrowed session open and check run status after requesting cancellation.
