@@ -1,7 +1,7 @@
 {
   "name": "vibeview",
   "description": "Drive iOS simulators, Android emulators, Apple TV and Android TV simulators, real Roku devices, real Samsung, LG, Philips and Hisense TVs, and web apps in the cloud from a coding agent, with no Mac or local simulator: install a build, tap through it, read the UI tree and logs, take screenshots, run tests, verify the change.",
-  "version": "0.112.1",
+  "version": "0.113.0",
   "author": {
     "name": "VibeView",
     "email": "support@vibeview.io",
