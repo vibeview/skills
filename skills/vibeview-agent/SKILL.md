@@ -369,6 +369,12 @@ month's usage and every limit.
   way you will ever see the screen. It costs a lot of context, so use it
   when appearance matters — not to confirm a tap landed, which the
   response's observation already tells you.
+- **An answer that says "The app crashed" or "The app is no longer running"
+  is about your app, also when the action itself is `ok`** (the tap landed;
+  the app went down). With `--json` it is `result.app_state`: `crashed` or
+  `closed`. "Crashed before this action" means an earlier step did it, so
+  report it against that one. Each crash is told once. Read `logs` for the
+  whole record, then `relaunch-app` before going on.
 - **When something breaks — a crash, a frozen screen, an unexpectedly empty
   tree — read the app logs before guessing.** `logs` returns the app's own
   output from the device: JS console lines, native errors, and crash
