@@ -623,6 +623,22 @@ and its `--timeout` (3600 s) is for the whole run. `--mode` is `hybrid`
 test's app on Android (same form factor), and `--retry` retries a failure
 once.
 
+**Performance limits** (CLI 0.114.0 or later). A test can fail, or only
+warn, when a step's UI FPS, memory or JS heap goes past a limit: `--min-ui-fps`,
+`--min-avg-ui-fps`, `--max-memory-android`, `--max-memory-ios` (MB) and
+`--performance-outcome fail|warn` on `create-test`; `none` clears one with
+`--if-exists update`. Set them only when the developer asks, with numbers from
+a few runs of the app on one device model (`run-test --output json` lists each
+step's figures under `performance`). One reading under `--min-ui-fps` breaks
+it. On Android, screen changes and runs in parallel can dip, so prefer the
+average there, or leave the lowest about 20 FPS of room. A step's own limits go
+in the steps JSON: `{"text": "...", "performance_limits": {"mode": "custom",
+"min_avg_ui_fps": 40}}`, or `{"mode": "disabled"}` for none. A figure that was
+not measured never fails a run. `--max-js-heap` (MB; `max_js_heap_mb` in JSON
+and over MCP) limits a React Native app's JS heap. It is checked only when the
+test runs on a live dev session (`run-test <id> --session <session-id>`, or
+`run_test` with `session_id`); in any other run it is not measured.
+
 Over MCP: `create_test`, then `run_test` (or `run_group`), then `get_run`.
 `get_run` answers at once, and a run takes minutes. While it says the run
 is still in progress, space the calls out (for example, about 30 seconds
@@ -1000,11 +1016,11 @@ Other tools cover session, app and run management:
 | `record_start` | `session_id`, `name`, `path` (ends in .mp4) | Start a clip of the session. One at a time; a clip already started by you is reported, not an error. |
 | `record_stop` | `session_id`, `clip_id`, `path`, `overwrite` | Stop the clip and save the MP4; answers within 25 s. On `status: saving`, or `downloading: true` (ready, still downloading here, no path yet), call it again: it picks up the same download. Never replaces an existing file unless `overwrite` is true. `end_missing: true`: part of the clip may be missing. |
 | `record_get` | `session_id`, `clip_id` (default `current`), `path`, `overwrite` | Save a clip that is ready; answers within 25 s, and on `downloading: true` call it again with that `clip_id`. `stop_session` and `dev_stop` save a clip started from this project first. |
-| `create_test` | `app`, `name`, `steps` (required), `group`, `if_exists` | Create a test from plain-language steps, one per line (a check is a step starting with "Verify"). Returns the test id for `run_test`. An identical existing test is reused and a different one with the same name refused, unless `if_exists` is `update`, `new` or `fail`. |
+| `create_test` | `app`, `name`, `steps` (required), `group`, `if_exists`, `launch_params`, `app_clip_url`, `performance_limits`, `step_performance_limits` | Create a test from plain-language steps, one per line (a check is a step starting with "Verify"). Returns the test id for `run_test`. An identical existing test is reused and a different one with the same name refused, unless `if_exists` is `update`, `new` or `fail`. `performance_limits` and `step_performance_limits`: UI FPS and memory limits (section 5). |
 | `run_test` | `test` (required), `session_id`, `device_model`, `ai_use`, `start_from_current_screen`, `test_data`, `secret_env`, `launch_params`, `app_clip_url`, `deploy`, `local`, `local_ports` | Run a saved test and get a run ID for `get_run`. With `session_id`, use the existing session and leave it open when the run ends. Without it, VibeView starts a new device and stops it when done. `device_model`, `test_data`, `secret_env`, `deploy`, `local` and `local_ports` require a new device. `launch_params` and `app_clip_url` work on either path and apply when the test opens the app. Use `secret_env` to name environment variables for secret test data. `ai_use` accepts `smart` (default) or `ai_only`. |
 | `run_group` | `group` (required), `app`, `device_model`, `ai_use`, `test_data`, `secret_env`, `deploy` | Run every test of a group, or of several groups, in one run. `test_data` and `secret_env` as for `run_test`. It always starts its own device and stops it afterwards (never a session you hold; to run on that, use `run_test` with `session_id`, one test at a time). With `app`, `group` is a group's id or name, or a list of up to 20. Returns a run id for `get_run`. |
 | `cancel_run` | `run_id` (required) | Request cancellation. Use `get_run` or `get_explore` to check the outcome. |
-| `get_run` | `run_id` (required) | A run's status and, when a test failed, which step and why. |
+| `get_run` | `run_id` (required) | A run's status, each step's UI FPS, memory and JS heap (a single test) and, when a test failed, which step and why, broken limits included. |
 | `explore` | `app` (required), `build`, `device_model`, `minutes`, `goal`, `model` | Start an Explore run: VibeView's AI uses the app on a device of its own for `minutes` (5, 10, 20, 30, 40 or 60) and reports what looks broken; `goal` says what to look at. `model`: `default` or `stronger`. Returns the run id and page at once. The MCP equivalent of `vibeview explore`. |
 | `map_app` | `app` (required), `build`, `device_model`, `minutes`, `model` | Start a Map the app run: walks every screen to build the app's screen map (no goal; 30 minutes by default). The MCP equivalent of `vibeview explore --map`. |
 | `get_explore` | `run_id` (required) | An Explore or Map the app run's status or why it stopped, each finding with its label (new, came back, known) and link, and for Map the app the screens it reached. |
