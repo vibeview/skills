@@ -765,9 +765,12 @@ Use the returned `measurement` definitions for units and aggregation.
 Unverified fixed-window timing makes affected values unavailable and the response
 partial. JS-thread collectors are not provided.
 
-The device, its display and how each figure is measured do not change between
-reads, so they come from a separate call: `vibeview performance context --session
-<id>` (MCP `get_performance_context`). A figure the device cannot measure says
+The device, its display, how each figure is measured and whether the measured
+app is a debug build come from a separate call: `vibeview performance context
+--session <id>` (MCP `get_performance_context`). The debug build answer follows
+the measured app (`target`), so ask again after installing or opening one.
+`debug_build` is `null` when unknown; on iPhone, iPad and Apple TV simulators it
+is never `false`. A figure the device cannot measure says
 "Not measured on this device", with the reason when there is one. Display details
 are reported as unknown when they are: Android display mode, logical
 dimensions/density and compositor identity can be cached up to 60 seconds; mode
@@ -789,18 +792,35 @@ frames or JS-thread work. Preserve gaps, source labels and unknown context in an
 conclusion. This source is specific to iOS/Apple TV simulators; it does not add
 Android frame-time support.
 
-For React Native render work in a development build, read `vibeview react-profile
+For React Native render work in a development build (React Native 0.75 or newer; 0.74
+only with `react-devtools-core` 5.1 or newer), read `vibeview react-profile
 status --session <id>` (MCP `react_profile_status`) first: it reports whether the
 app can be profiled and the latest React render profile, and never attaches a
-debugger. Start with `vibeview react-profile start --session <id>
---allow-debugger-disconnect` (MCP `react_profile_start` with
-`allow_debugger_disconnect: true`); it never relaunches the app, but it may
-disconnect a React Native debugger that is already attached, so pass that consent
-only when the user agrees (false refuses to attach). Perform the interaction, then
+debugger. Start with `vibeview react-profile start --session <id>` (MCP
+`react_profile_start`); it never relaunches the app, and an open React Native
+DevTools stays connected. If start answers that DevTools is using React profiling,
+or that the app is paused at a breakpoint, tell the user and try again after they
+close DevTools or resume the app. Perform the interaction, then
 `vibeview react-profile stop --capture <capture_id> --session <id>` (MCP
 `react_profile_stop` with the `capture_id` from start or status). The result is
 React commit counts and durations and component work; UI FPS, frames drawn, GPU
 frames and JS-thread work are separate measurements.
+
+To watch the JavaScript heap of a React Native development build, run `vibeview
+js-memory start --session <id>` (MCP `js_memory_start`), use the app, read
+`vibeview js-memory status --session <id>` (`js_memory_status`), then `vibeview
+js-memory stop --recording <recording_id> --session <id>` (`js_memory_stop` with
+`recording_id`). You get the heap now and at Start, the lowest and the highest. A missed
+reading is a gap, not 0. The figures come from a development build; the released app's
+memory use will differ.
+`vibeview js-memory snapshot --out <file>.heapsnapshot --session <id>` (MCP
+`js_memory_snapshot` with an absolute `path`) saves a JS heap snapshot, which opens in
+Chrome DevTools (Memory tab, Load); it needs React Native 0.76 or newer. VibeView does
+not read the file. The app freezes while the snapshot is taken: a few seconds for a
+small app, over a minute for a large one, so say so first. The file can contain
+tokens and personal data: never read it into the conversation or share it without
+asking. The file name must end in `.heapsnapshot`. An existing file is kept unless you
+pass `--force` (`overwrite: true`); a symbolic link is never replaced.
 
 For retained session history, use `vibeview performance-trace --session <id> --out
 <new-file>` or MCP `performance_trace` with an absolute `destination` on the server
