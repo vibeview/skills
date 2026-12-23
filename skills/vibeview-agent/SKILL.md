@@ -623,7 +623,7 @@ and its `--timeout` (3600 s) is for the whole run. `--mode` is `hybrid`
 test's app on Android (same form factor), and `--retry` retries a failure
 once.
 
-**Performance limits** (CLI 0.114.0 or later). A test can fail, or only
+**Performance limits** (CLI 0.115.0 or later). A test can fail, or only
 warn, when a step's UI FPS, memory or JS heap goes past a limit: `--min-ui-fps`,
 `--min-avg-ui-fps`, `--max-memory-android`, `--max-memory-ios` (MB) and
 `--performance-outcome fail|warn` on `create-test`; `none` clears one with
