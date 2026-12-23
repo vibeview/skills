@@ -849,7 +849,7 @@ human-readable text.
 | `scroll` | `<direction>` | Scroll the view up, down, left or right: the command for scrolling. Sends wheel input in a desktop browser or on an LG TV. |
 | `scroll-to` | `<text>` `[--direction <up\|down\|left\|right>] [--max-scrolls <n>] [--element-type <type>]` | Scroll until an element matching the text is visible. Stops at end of list. |
 | `drag` | `<from>` `<to>` `[--velocity <n>] [--press-ms <n>] [--hold-ms <n>]` | Drag between two points, each an `@ref` or `x,y`. The only precise two-point gesture. |
-| `alert` | `<get\|accept\|dismiss>` `[--button <label>]` | Inspect or respond to a system alert on iOS or Apple TV. |
+| `alert` | `<get\|accept\|dismiss>` `[--button <label>]` | Inspect or respond to a system alert on iOS, Apple TV or Android. |
 | `type` | `<text>` [`--into <ref>` [`--clear`]] | Type text into the currently focused input field. With `--into @e5` (phones and tablets), tap that text field and type into it in one call, `--clear` emptying it first: prefer it to `tap` then `type`, since, when the screen shows its text fields, a ref that is not one is refused (naming them) instead of the text landing in whatever field had focus. On a phone or tablet a line break presses Enter and submits the field (`$'query\n'`), like `press enter`. |
 | `keys` | `<sequence>` | Shortcut such as `cmd+a` on iOS or `ctrl+a` in Android or desktop web. |
 | `select` | `<ref> <value> [--index <n>] [--order <next\|previous>] [--max-attempts <n>]` | On web use the label and, when needed, index. On native wheels use direction (default next) and attempt limit (1 to 30, default 15). |
