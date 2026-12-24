@@ -354,7 +354,9 @@ month's usage and every limit.
   hidden behind another view, so a screen can pass every check the tree can
   express and still be visibly broken (text the same colour as its
   background, a view drawn on top of another). Tree for structure and refs;
-  screenshot for appearance.
+  screenshot for appearance. On Samsung and LG TVs a screenshot shows video as
+  black: read playback from `Media now` or the player's own line in the UI tree,
+  or wait for a player state with `wait-for --media <state>` (CLI 0.118.0 or later).
 
   **Actually look at the image** — confirming the file was written proves
   nothing about how it renders.
@@ -908,7 +910,7 @@ human-readable text.
 | `set-location` | `--lat <n> --lon <n>` | Set the device's simulated GPS position (decimal degrees; west and south are negative) for location-based flows. Phones, tablets and foldables; not on TV. |
 | `wait` | `[--ms <n>]` | Wait for a specified number of seconds before continuing (default: 2s). |
 | `run-actions` | `'<json>'` or `--file <path>` `[--key-gap-ms <n>]` | Run a list of 1 to 20 actions in one call, e.g. `'[{"tool":"tap","args":{"text":"Search"}},{"tool":"type","args":{"text":"salt"}}]'`. Each action is one of `tap`, `long-press`, `swipe`, `scroll`, `scroll-to`, `drag`, `type`, `clear-text`, `press`, `alert`, `wait`, `wait-for`, `tap-focused`, `focus` with its arguments by name (below). They run in order; the first that fails ends the call and the rest are not run; one answer says what each did and what the screen shows at the end. Use it when you already know the next few steps. An action that names its element does not wait for the rest of the screen: after one that brings up a banner, wait for the banner (`{"tool":"wait-for","args":{"text":"..."}}`) and then for it to go (the same with `"gone":true`) before tapping under it; a `gone` wait alone can pass before the banner appears, and a banner that never appears stops the list at its wait. Close a dialog that stays with a tap. The waits in one call add up to 30 seconds at most (a `wait-for` counts its `timeout`, 10 unless given). On a TV, `--key-gap-ms <50-2000>` sends the arrows, OK and Back that follow one another that many milliseconds apart with no screen read in between (see "TV: a known route in one list"). |
-| `wait-for` | `<text>` `[--gone] [--timeout <s>] [--below <text>] [--above <text>] [--near <text>]`, or `--log <text>` `[--timeout <s>]` | Wait until an element is on screen, or with `--gone` until it is not (default 10 seconds, at most 30), then answer with what changed. Use it after an action that loads something, in place of a fixed `wait`. With `--log`, wait until the app logs a line containing the text since your last action, and answer with that line only (no screen: read it with `ui-tree`, or put the wait after the action in a `run-actions` list, whose answer ends with the screen). Pick a line only the expected event writes, not one every key press writes. |
+| `wait-for` | `<text>` `[--gone] [--timeout <s>] [--below <text>] [--above <text>] [--near <text>]`, or `--log <text>` `[--timeout <s>]`, or `--media <state>` `[--timeout <s>]` | Wait until an element is on screen, or with `--gone` until it is not (default 10 seconds, at most 30), then answer with what changed. Use it after an action that loads something, in place of a fixed `wait`. With `--log`, wait until the app logs a line containing the text since your last action, and answer with that line only (no screen: read it with `ui-tree`, or put the wait after the action in a `run-actions` list, whose answer ends with the screen). Pick a line only the expected event writes, not one every key press writes. With `--media <state>` (Samsung and LG TVs; CLI 0.118.0 or later), wait until a video player is `playing`, `paused`, `buffering`, `ended` or `error`, now or since your last action, and answer with the player's line (no screen). |
 | `find` | `<text>` `[--below <text>] [--above <text>] [--near <text>]` | Find an element by text with optional spatial constraints. |
 | `tap-focused` | `<ref>` | TV: move focus to an element and press SELECT in one step. |
 | `focus` | `<ref>` | TV: move focus to an element without activating it. |
@@ -962,7 +964,7 @@ the same list):
 | `press` | `button` |
 | `alert` | `action`, `button` |
 | `wait` | `seconds` |
-| `wait-for` | `text`, `gone`, `timeout`, `below`, `above`, `near`, or `log` and `timeout` |
+| `wait-for` | `text`, `gone`, `timeout`, `below`, `above`, `near`, or `log` and `timeout`, or `media` (`playing`, `paused`, `buffering`, `ended` or `error`) and `timeout` |
 | `tap-focused`, `focus` | `ref` |
 
 The CLI also has store-submission commands (`submit`, `submissions`,
