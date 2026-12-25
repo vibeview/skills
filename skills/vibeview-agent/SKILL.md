@@ -909,6 +909,7 @@ human-readable text.
 | `clear-text` | — | Clear the text in the currently focused input field. |
 | `hide-keyboard` | none | Close the on-screen keyboard (iOS and Android phones and tablets; MCP: `press` with `hide_keyboard`). It never presses Return, and the field keeps its text. An error says it is still up: tap something outside the field. |
 | `press` | `<button>` | Press a device button or perform a system gesture (home, back, d-pad, etc). In a web session: `back`, `forward` or `reload`. |
+| `crown` | `<up\|down>` `[--turns <n>]` | Turn the Apple Watch's Digital Crown (see "Apple Watch" below). `down` shows later rows; about half a turn moves a list. `--turns` 0.1 to 10, default 1. Always the watch: the iPhone has no Crown. |
 | `open-url` | `<url>` | Open a deep link in the app under test, never a browser. Android: a link the app has no screen for fails. iOS/Apple TV: only the app's own URL scheme (`myapp://...`); a web or system link is refused. In a web session: a web address (`https://...`) opened in place of the page on screen. |
 | `relaunch-app` | `[--params <json>] [--app-clip-url <url>]` | Close the app and start it again (cold start, data kept) — for "does it persist after a restart" checks. The app log keeps streaming. Not on embed sessions. `--params '{"skipOnboarding":true}'` starts it with those launch params instead of the last launch's (`'{}'` clears them). `--app-clip-url <https url>` starts it with that App Clip URL on an iPhone or iPad simulator (`''` clears it). |
 | `set-posture` | `<closed\|partial\|open>` or `--angle <0-180>` | Fold or unfold a foldable device (form factor `foldable`: the iPhone Duo, Android foldables) to a preset or an exact hinge angle — exactly one. Reports posture, angle and lit screen. Errors on a device without a hinge. |
@@ -924,7 +925,7 @@ human-readable text.
 | `set-text-size` | `<smallest\|default\|largest>` or `--step <n>` | Set the device's text size: a named size or an exact step from 1 (12 on iOS, 8 on Android) — pass exactly one. Reports the step it set. Phones, tablets and foldables; not on TV. |
 | `set-location` | `--lat <n> --lon <n>` | Set the device's simulated GPS position (decimal degrees; west and south are negative) for location-based flows. Phones, tablets and foldables; not on TV. |
 | `wait` | `[--ms <n>]` | Wait for a specified number of seconds before continuing (default: 2s). |
-| `run-actions` | `'<json>'` or `--file <path>` `[--key-gap-ms <n>]` | Run a list of 1 to 20 actions in one call, e.g. `'[{"tool":"tap","args":{"text":"Search"}},{"tool":"type","args":{"text":"salt"}}]'`. Each action is one of `tap`, `long-press`, `swipe`, `scroll`, `scroll-to`, `drag`, `type`, `clear-text`, `press`, `alert`, `wait`, `wait-for`, `tap-focused`, `focus` with its arguments by name (below). They run in order; the first that fails ends the call and the rest are not run; one answer says what each did and what the screen shows at the end. Use it when you already know the next few steps. An action that names its element does not wait for the rest of the screen: after one that brings up a banner, wait for the banner (`{"tool":"wait-for","args":{"text":"..."}}`) and then for it to go (the same with `"gone":true`) before tapping under it; a `gone` wait alone can pass before the banner appears, and a banner that never appears stops the list at its wait. Close a dialog that stays with a tap. The waits in one call add up to 30 seconds at most (a `wait-for` counts its `timeout`, 10 unless given). On a TV, `--key-gap-ms <50-2000>` sends the arrows, OK and Back that follow one another that many milliseconds apart with no screen read in between (see "TV: a known route in one list"). |
+| `run-actions` | `'<json>'` or `--file <path>` `[--key-gap-ms <n>]` | Run a list of 1 to 20 actions in one call, e.g. `'[{"tool":"tap","args":{"text":"Search"}},{"tool":"type","args":{"text":"salt"}}]'`. Each action is one of `tap`, `long-press`, `swipe`, `scroll`, `scroll-to`, `drag`, `type`, `clear-text`, `press`, `crown`, `alert`, `wait`, `wait-for`, `tap-focused`, `focus` with its arguments by name (below). They run in order; the first that fails ends the call and the rest are not run; one answer says what each did and what the screen shows at the end. Use it when you already know the next few steps. An action that names its element does not wait for the rest of the screen: after one that brings up a banner, wait for the banner (`{"tool":"wait-for","args":{"text":"..."}}`) and then for it to go (the same with `"gone":true`) before tapping under it; a `gone` wait alone can pass before the banner appears, and a banner that never appears stops the list at its wait. Close a dialog that stays with a tap. The waits in one call add up to 30 seconds at most (a `wait-for` counts its `timeout`, 10 unless given). On a TV, `--key-gap-ms <50-2000>` sends the arrows, OK and Back that follow one another that many milliseconds apart with no screen read in between (see "TV: a known route in one list"). |
 | `wait-for` | `<text>` `[--gone] [--timeout <s>] [--below <text>] [--above <text>] [--near <text>]`, or `--log <text>` `[--timeout <s>]`, or `--media <state>` `[--timeout <s>]` | Wait until an element is on screen, or with `--gone` until it is not (default 10 seconds, at most 30), then answer with what changed. Use it after an action that loads something, in place of a fixed `wait`. With `--log`, wait until the app logs a line containing the text since your last action, and answer with that line only (no screen: read it with `ui-tree`, or put the wait after the action in a `run-actions` list, whose answer ends with the screen). Pick a line only the expected event writes, not one every key press writes. With `--media <state>` (Samsung and LG TVs; CLI 0.118.0 or later), wait until a video player is `playing`, `paused`, `buffering`, `ended` or `error`, now or since your last action, and answer with the player's line (no screen). |
 | `find` | `<text>` `[--below <text>] [--above <text>] [--near <text>]` | Find an element by text with optional spatial constraints. |
 | `tap-focused` | `<ref>` | TV: move focus to an element and press SELECT in one step. |
@@ -946,7 +947,7 @@ Dev-loop lifecycle commands (not registry verbs, but needed for every run):
 | `add-web-app <address>` | Add a web app by its address (`--name`, `--json`); prints its app id and host. |
 | `deploy mark --app <id> --label <label>` | Mark a new deploy of a web app (`--commit <sha>`, `--json`): runs started afterwards are attached to it; until then they are Unversioned. |
 | `dev --platform web` | A browser session on a web app (`--size desktop\|phone`, default desktop; `--app`, `--detach --json`). No Metro, no live reload, no `--build`. |
-| `list-devices --models` | List the device models you can start (the names `--model` takes); foldables are marked `foldable`. |
+| `list-devices --models` | List the device models you can start (the names `--model` takes); foldables are marked `foldable`. With CLI 0.120.0 or later the table also shows each iPhone with an Apple Watch, `<model> + Apple Watch`: start it with `--companion apple_watch`, and `--model`, if you give it, takes the iPhone's own name (`<model>`), not the row's. `--companion apple_watch` lists only those, in JSON too; `--output json` without it lists none (see "Apple Watch" below). |
 | `dev-status` | Check on the current project's detached dev session. |
 | `dev-stop` | End the current project's detached dev session. |
 | `vibeview stop <session-id>` | End any session by id — one created through the API, the sandbox, or a collaboration link. |
@@ -968,24 +969,71 @@ the same list):
 
 | Action | `args` |
 | --- | --- |
-| `tap` | `target` (`"@e5"` or `"120,340"`) or `text`; with `text` also `below`, `above`, `near`, `timeout`; `double` (`true` for a double tap) |
-| `long-press` | `ref` or `text` (with `below`, `above`, `near`, `timeout`); `duration_ms` |
-| `swipe` | `direction`, `distance` |
-| `scroll` | `name` (`up`, `down`, `left` or `right`) |
-| `scroll-to` | `text`, `direction`, `max_scrolls`, `element_type` |
-| `drag` | `from`, `to`, `velocity`, `press_duration`, `hold_duration` |
-| `type` | `text`, `ref`, `clear_first` |
-| `clear-text` | none |
-| `press` | `button` |
+| `tap` | `target` (`"@e5"` or `"120,340"`) or `text`; with `text` also `below`, `above`, `near`, `timeout`; `double` (`true` for a double tap); `screen` |
+| `long-press` | `ref` or `text` (with `below`, `above`, `near`, `timeout`); `duration_ms`; `screen` |
+| `swipe` | `direction`, `distance`, `screen` |
+| `scroll` | `name` (`up`, `down`, `left` or `right`), `screen` |
+| `scroll-to` | `text`, `direction`, `max_scrolls`, `element_type`, `screen` |
+| `drag` | `from`, `to`, `velocity`, `press_duration`, `hold_duration`, `screen` |
+| `type` | `text`, `ref`, `clear_first`, `screen` |
+| `clear-text` | `screen` |
+| `press` | `button`, `screen` |
+| `crown` | `direction` (`up` or `down`), `turns`, `screen` |
 | `alert` | `action`, `button` |
-| `wait` | `seconds` |
-| `wait-for` | `text`, `gone`, `timeout`, `below`, `above`, `near`, or `log` and `timeout`, or `media` (`playing`, `paused`, `buffering`, `ended` or `error`) and `timeout` |
+| `wait` | `seconds`, `screen` |
+| `wait-for` | `text`, `gone`, `timeout`, `below`, `above`, `near`, or `log` and `timeout`, or `media` (`playing`, `paused`, `buffering`, `ended` or `error`) and `timeout`; `screen` |
 | `tap-focused`, `focus` | `ref` |
+
+`screen` is `"watch"` for an action on the paired Apple Watch (leave it out for
+the iPhone; `crown` always goes to the watch). Put it in each action's `args`,
+never on the call. A list that used both screens answers with
+`observations.main` and `observations.watch`, each with that screen's
+`app_state`.
 
 The CLI also has store-submission commands (`submit`, `submissions`,
 `testflight`) for shipping a signed production build. Leave those to the
 developer unless they ask; run `vibeview submit --help` for the current
 options.
+
+### Apple Watch
+
+An iPhone can start with a paired Apple Watch (paid plans, CLI 0.116.0 or
+later): `vibeview dev --platform ios --companion apple_watch` or
+`vibeview session create --platform ios --companion apple_watch`; over MCP,
+`dev_start` with `companion: "apple_watch"`. Start one only for an app with a
+watch app (it comes from the iPhone build). The start prints the watch's line
+(`Apple Watch: ready, its app is installed.`, `Apple Watch: not running: ...`);
+a start that says `Apple Watch: still starting.` is fine: the first command
+for the watch waits for it. With CLI 0.120.0 or later the watch's line is
+preceded by the build's watch-app line (`This build has no watch app.`,
+`watch_notice` in JSON), `dev_start` may answer before the watch is up, and
+`list-devices --models` (the table, or with `--companion apple_watch` only
+these, JSON too) and `list_device_models` list each iPhone with an Apple
+Watch. Its row's name (`iPhone 17 + Apple Watch`) is not a model: start it
+with the companion and, to pick one, the iPhone's own name
+(`--model "iPhone 17"`; MCP: `model: "iPhone 17"`).
+
+- Every command acts on the iPhone unless it has `--screen watch` (MCP:
+  `"screen": "watch"` in the tool's args). These take it: `ui-tree`, `logs`,
+  `screenshot`, `find`, `tap`, `long-press`, `swipe`, `scroll`, `scroll-to`,
+  `drag`, `type`, `clear-text`, `press`, `crown`, `relaunch-app`, `wait`,
+  `wait-for`. Any other with `--screen watch` is refused, nothing sent.
+- The watch's refs start with `w`: `ui-tree --screen watch`, then
+  `tap @w5 --screen watch`. An `@e` ref is the iPhone's; a ref of the other
+  screen is refused, naming its screen.
+- `press home` presses the Crown, `press side` the side button; no other
+  button. `crown down` shows later rows (`--turns`, default 1).
+- The watch refuses `alert` (read its screen and tap the button by its full
+  name), `select` (turn the wheel with `crown`), `keys` (use `type`),
+  `tap --double`, `logs --source system`, `wait-for --log`/`--media` and
+  `relaunch-app --params`/`--app-clip-url`.
+- A system prompt on the watch stands in front of its app; a tree read shows
+  only the prompt. Tap a button by its full name, and bring one below the
+  edge up with `scroll`, `swipe` or `crown` first. `press home` on a prompt
+  answers "Don't Allow".
+- `The Apple Watch is still starting.`: nothing was sent, try again shortly.
+  `The Apple Watch is not running.` plus a reason: tell the person, who can
+  press **Try again** under the watch on the session's page.
 
 ## 8. If you're calling VibeView over MCP
 
@@ -1021,7 +1069,7 @@ Other tools cover session, app and run management:
 | `list_apps` | `platform` | List the org's apps (app id, name, platform, bundle id, `is_sample`). The MCP equivalent of `vibeview list-apps` — use it to find an app someone else uploaded. |
 | `add_web_app` | `address` (required), `name` | Add a web app by its address; returns the `app_id` to pass to `dev_start` with platform `web`. The MCP equivalent of `vibeview add-web-app`. |
 | `mark_deploy` | `app_id`, `label` (required), `commit` | Mark a new deploy of a web app: later runs are attached to it. The MCP equivalent of `vibeview deploy mark`. |
-| `dev_start` | `platform` (required: `ios`/`android`/`tvos`/`androidtv`/`roku`/`tizen` (Samsung)/`webos` (LG)/`titanos` (Philips)/`vidaa` (Hisense)/`web`), `app`, `metro_port`, `model`, `os_version`, `build_id`, `standalone`, `size` | Start a session held open by the MCP server. With platform `web` it is a browser session on a web app (`size`: `desktop` or `phone`), with no Metro and no `build_id`. The MCP equivalent of `vibeview dev --detach`; `model` picks an exact device model (e.g. `"iPhone Duo"`); `os_version` an OS version (e.g. `"iOS 26.4"`, `"26.4"`, `"Android 16"` or `"API 36"`, from `list_device_models`); `build_id` runs that build instead of the newest debug one (see `list_builds`). `standalone: true` runs any build as it is with no Metro — a release or preview build, or a non-React Native app (without `build_id`: the newest release build); Samsung, LG, Philips and Hisense TVs always run that way. An app for another platform is refused before a device is taken. Returns `page_url` — relay it to the developer immediately, same as step 4 of section 2 — the device it got (model, OS, category; posture and lit screen on a foldable), and the build it installed (id, version, upload time) with the app's other debug builds. It chooses the build the way `vibeview dev` does (a debug build of the project's own version over a newer one of another version) and says when it can't read the project's version. A red error screen right after start ("React Native version mismatch", or "undefined is not a function" in a native module) may mean the build was made from other native code: try one of the listed other builds with `build_id`. While every device is busy it waits in the queue, sending progress. |
+| `dev_start` | `platform` (required: `ios`/`android`/`tvos`/`androidtv`/`roku`/`tizen` (Samsung)/`webos` (LG)/`titanos` (Philips)/`vidaa` (Hisense)/`web`), `app`, `metro_port`, `model`, `companion`, `os_version`, `build_id`, `standalone`, `size` | Start a session held open by the MCP server. With platform `web` it is a browser session on a web app (`size`: `desktop` or `phone`), with no Metro and no `build_id`. The MCP equivalent of `vibeview dev --detach`; `model` picks an exact device model (e.g. `"iPhone Duo"`); `companion: "apple_watch"` starts an iPhone with its Apple Watch (paid plans; see "Apple Watch"); `os_version` an OS version (e.g. `"iOS 26.4"`, `"26.4"`, `"Android 16"` or `"API 36"`, from `list_device_models`); `build_id` runs that build instead of the newest debug one (see `list_builds`). `standalone: true` runs any build as it is with no Metro — a release or preview build, or a non-React Native app (without `build_id`: the newest release build); Samsung, LG, Philips and Hisense TVs always run that way. An app for another platform is refused before a device is taken. Returns `page_url` — relay it to the developer immediately, same as step 4 of section 2 — the device it got (model, OS, category; posture and lit screen on a foldable), and the build it installed (id, version, upload time) with the app's other debug builds. It chooses the build the way `vibeview dev` does (a debug build of the project's own version over a newer one of another version) and says when it can't read the project's version. A red error screen right after start ("React Native version mismatch", or "undefined is not a function" in a native module) may mean the build was made from other native code: try one of the listed other builds with `build_id`. While every device is busy it waits in the queue, sending progress. |
 | `list_device_models` | `device_type` | List the device models you can start (model, OS, platform, category, `foldable` marker, and how many are free/busy). The MCP equivalent of `vibeview list-devices --models`. |
 | `list_builds` | `app` (required) | List an app's uploaded builds with their kind (`debug`/`release`/`unknown`) and retention (`expired_reason` is `keep_newest` for a build the app's keep-newest setting removed). The MCP equivalent of `vibeview list-builds`. |
 | `keep_newest_builds` | `app` (required), `count`, `confirm_removing` | Show (no `count`; any token) or set how many of its newest builds an app keeps: `count` 1 to 500, or 0 to keep every build. Use it when the developer asks to limit an app's builds, or after an upload or build is refused for build storage; never set it on your own. A count that removes builds changes nothing and returns `confirmation_required` with how many builds and bytes: tell the developer, and only if they agree call again with `confirm_removing` set to that number of builds. If the number changed meanwhile, nothing is removed and the new numbers come back. Builds with Keep on, and builds in use, stay. Setting it needs a Developer or Admin and a full-access token. The MCP equivalent of `vibeview keep-newest`. |
