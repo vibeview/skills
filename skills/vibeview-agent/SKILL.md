@@ -875,7 +875,6 @@ human-readable text.
 | Verb | Args | Purpose |
 |------|------|---------|
 | `ui-tree` | — | Fetch the ref-annotated UI tree for the current screen. |
-| `audit` | — | Accessibility problems on the current screen (MCP: `accessibility_audit`): unnamed controls, unreported toggle states, small targets, repeated names. iOS and Android phones and tablets. After UI changes, run it, fix what it names, run it again. |
 | `logs` | `[--source app\|system] [--tail <n>] [--since <cursor>]` | Read App or System logs. App cursors are numbers and System cursors are strings. |
 | `network` | `[--since <cursor>] [--tail <n>] [--failed] [--filter <text>] [--type <api\|doc\|ws\|other>]` or `--id <n>` | The app's captured HTTP requests (Android phone and tablet emulators; iPhone, iPad and Apple TV simulators; Samsung, LG and Fire TV web apps), newest last, with whether capture is on. The response's `cursor` feeds the next call's `--since`; `--id` reads one request in full (headers, bodies, timing, WebSocket messages). |
 | `network-settings` | `--allow-offline <on\|off>` | Change offline permission for the saved app installed last. Applies to new iPhone and iPad sessions. Send separately from capture changes. |
@@ -978,7 +977,7 @@ options.
 
 The device controls are exposed as MCP tools by `vibeview mcp`, so an agent
 with no shell can run the whole loop. Their tool names are the CLI verbs with
-hyphens replaced by underscores (`audit` is `accessibility_audit`; `ui_tree`, `tap`, `scroll_to`, `long_press`,
+hyphens replaced by underscores (`ui_tree`, `tap`, `scroll_to`, `long_press`,
 `clear_text`, `open_url`, `tap_focused`, ...), each taking its args by name
 (`tap {target: "@e5"}` or `tap {target: "100,200"}`, `scroll_to {text: "..."}`,
 `drag {from: "@e5", to: "300,400"}`, `alert {action: "get"}`) plus an
