@@ -11,7 +11,7 @@
       "name": "vibeview",
       "source": "./",
       "description": "Verify an app change on a live cloud device: build or upload the app, start a session, drive the UI by ref, read logs and screenshots, run tests, and hand off to a human when only a human can act.",
-      "version": "0.118.0",
+      "version": "0.119.0",
       "homepage": "https://vibeview.io/docs/agent-control",
       "repository": "https://github.com/vibeview/skills",
       "license": "MIT",
