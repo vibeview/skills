@@ -303,6 +303,36 @@ month's usage and every limit.
   vibeview scroll down --session <id>
   vibeview press back --session <id>
   ```
+- **Prefer an exact id when the app has ids** (an accessibility identifier, a
+  React Native `testID`, an Android resource id, a web `data-testid`). You often
+  know it from the source you just edited, and unlike a text it can't match a
+  second element that merely contains the word, or break when the copy changes:
+  ```bash
+  vibeview tap --id save --session <id>
+  vibeview type "sam@example.com" --into-id email --session <id>
+  ```
+  `find`, `wait-for`, `scroll-to` and `long-press` take `--id` too, and the
+  steps of a `run-actions` list take `"id"`.
+  - See the ids on screen with `vibeview ui-tree --ids` (`id="save"` after the
+    element's name).
+  - The whole id must match, **case included**: `Save` does not find `save`.
+    `find`, `tap`, `long-press` and `type` then name ids on screen that
+    contain it; use one of those. `wait-for` and `scroll-to` don't, so check
+    the id with `find --id` first.
+  - "id 'row' is on 2 elements" means nothing was sent: several elements (often
+    the rows of a list) share the id. Don't repeat the call. Use the ref of the
+    one you mean from the answer, or add an anchor: `--near` with a text
+    level with it (same row), `--below` with a text higher up in the same card.
+    The distance is between vertical middles, so before anything destructive
+    run `find --id <id>` with the same anchor and check what it answers.
+    Two that are equally near are refused again. `find --id` without an
+    anchor lists them all, and picks none.
+  - Not found on a long list: `scroll-to --id <id>` first (phones and tablets).
+  - `focus`, `tap-focused`, `drag`, `hover` and `select` take refs only: get
+    one with `find --id <id>`, on a TV too.
+  - On Android the content description counts as an id, but it changes with the
+    language: prefer the resource id or `testID`.
+  - The MCP tools take the same `id` (section 8).
 - **Send the steps you already know as one list**, not one command each:
   ```bash
   vibeview run-actions '[
@@ -313,7 +343,7 @@ month's usage and every limit.
   ```
   The steps run in order, the first that fails ends the list, and one answer
   says what each did and what the screen shows at the end. Name elements by
-  their text, so each step waits for its own element. Use single commands
+  their text or exact id, so each step waits for its own element. Use single commands
   when you must see the screen before you can choose the next step.
   **Controls that hide by themselves need a list**: a video player shows its
   Back and Pause for a few seconds after a tap, so `tap` the screen and `tap`
@@ -466,6 +496,21 @@ month's usage and every limit.
   video until you change it or the session ends. `set-camera off` goes
   back to no picture: the camera shows a card that says "No picture set for
   this camera". Over MCP the path is one on the machine running the server.
+- When a flow has a Face ID or Touch ID step (iPhone and iPad simulators), you
+  choose the outcome. In this order: `biometric enroll` (then `relaunch-app`
+  only if the app does not offer it), start the sign-in in the app, look at the
+  screen, `biometric match` or `biometric nonmatch`, look again. The waiting
+  Face ID prompt is not in `ui-tree`, so the tap that raised it may say the
+  screen is unchanged: take a `screenshot`. A match sent before the prompt is
+  up is lost, and "sent" does not mean the sign-in worked. After `nonmatch`,
+  "Face Not Recognized" or "Try Again" is the failure you asked for.
+- Use `add-to-gallery ./receipt.jpg` before the app opens its photo picker, to
+  pick your own picture or video there. One file a call, with `set-camera`'s
+  formats and limits, or a library picture's name. An iPhone or iPad already
+  holds six sample pictures, Android none, and a picker sorted by date may show
+  yours below them. After a "took too long" or "did not answer" error look at
+  the gallery before you send it again: a second send can leave two copies.
+  Everything added is gone when the session ends.
 - Use `set-language <tag>` (`de`, `ja`, `pt-BR`, … or `default`) to restart the
   app in another language — for checking translations or localized
   screenshots. Only the app changes; old refs are stale after it. iPhone, iPad,
@@ -887,22 +932,23 @@ human-readable text.
 
 | Verb | Args | Purpose |
 |------|------|---------|
-| `ui-tree` | — | Fetch the ref-annotated UI tree for the current screen. |
+| `ui-tree` | `[--ids]` | Fetch the ref-annotated UI tree for the current screen. `--ids` shows each element's id. |
 | `audit` | — | Accessibility problems on the current screen (MCP: `accessibility_audit`): unnamed controls, unreported toggle states, small targets, repeated names. iOS and Android phones and tablets. After UI changes, run it, fix what it names, run it again. |
 | `logs` | `[--source app\|system] [--tail <n>] [--since <cursor>]` | Read App or System logs. App cursors are numbers and System cursors are strings. |
 | `network` | `[--since <cursor>] [--tail <n>] [--failed] [--filter <text>] [--type <api\|doc\|ws\|other>]` or `--id <n>` | The app's captured HTTP requests (Android phone and tablet emulators; iPhone, iPad and Apple TV simulators; Samsung, LG and Fire TV web apps), newest last, with whether capture is on. The response's `cursor` feeds the next call's `--since`; `--id` reads one request in full (headers, bodies, timing, WebSocket messages). |
 | `network-settings` | `--allow-offline <on\|off>` | Change offline permission for the saved app installed last. Applies to new iPhone and iPad sessions. Send separately from capture changes. |
 | `network-settings` | `[--capture <on\|off>] [--add-host <host>] [--remove-host <host>]` (at least one) | Change the session's app's capture settings: capture on or off (off by default on phones, tablets and Apple TV simulators), and the hosts it never decrypts. Applies to the session at once, relaunching the app when needed. Your own session; developer or admin role. |
 | `screenshot` | `[--out <path>]` | Capture a screenshot of the current screen and save it to disk. On a phone or tablet its pixels are tap coordinates: a point read off it can be tapped as is — never rescale. |
-| `tap` | `<target>` or `--text <text>` `[--double] [--below <text>] [--above <text>] [--near <text>] [--timeout <s>]` | Tap (`--double`: double tap, iOS and Android phones and tablets; never two `tap` calls) an element by ref (e.g. `@e5`), or coordinates (e.g. `100,200`) in the space of the tree's rects and the screenshot's pixels, or by its text: `--text "Sign in"` taps the element with that text, found as `find` finds it except that a button wins over a plain label outside it with the same words, waiting up to 5 seconds for it to appear, with no `ui-tree` read first (phones and tablets). |
+| `tap` | `<target>`, `--text <text>` or `--id <id>` `[--double] [--below <text>] [--above <text>] [--near <text>] [--timeout <s>]` | Tap (`--double`: double tap, iOS and Android phones and tablets; never two `tap` calls) an element by ref (e.g. `@e5`), or coordinates (e.g. `100,200`) in the space of the tree's rects and the screenshot's pixels, or by its text: `--text "Sign in"` taps the element with that text, found as `find` finds it except that a button wins over a plain label outside it with the same words, waiting up to 5 seconds for it to appear, with no `ui-tree` read first (phones, tablets and web apps). `--id save` does the same for the element whose id is exactly that. |
 | `hover` | `<target>` or `--x <n> --y <n>` | Desktop web only: move the mouse over an element by ref or a point and leave it there, without clicking, for menus and tooltips that open on hover. Read the screen again before clicking what it opened. |
-| `long-press` | `<ref>` or `--text <text>` `[--ms <n>]` | Long-press (touch and hold) an element by its ref, or by its text as `tap --text` does. |
+| `long-press` | `<ref>`, `--text <text>` or `--id <id>` `[--ms <n>]` | Long-press (touch and hold) an element by its ref, or by its text or exact id as `tap` does. |
 | `swipe` | `<direction>` `[--distance <short\|medium\|long>]` | Swipe; the direction names the content to reveal. To scroll, use scroll. |
 | `scroll` | `<direction>` | Scroll the view up, down, left or right: the command for scrolling. Sends wheel input in a desktop browser or on an LG TV. |
-| `scroll-to` | `<text>` `[--direction <up\|down\|left\|right>] [--max-scrolls <n>] [--element-type <type>]` | Scroll until an element matching the text is visible. Stops at end of list. |
+| `scroll-to` | `<text>` or `--id <id>` `[--direction <up\|down\|left\|right>] [--max-scrolls <n>] [--element-type <type>]` | Scroll until an element matching the text, or with exactly that id, is visible. Stops at end of list. `--element-type` goes only with a text; `--id` is for phones and tablets. |
 | `drag` | `<from>` `<to>` `[--velocity <n>] [--press-ms <n>] [--hold-ms <n>]` | Drag between two points, each an `@ref` or `x,y`. The only precise two-point gesture. |
 | `alert` | `<get\|accept\|dismiss>` `[--button <label>]` | Inspect or respond to a system alert on iOS, Apple TV or Android. |
-| `type` | `<text>` [`--into <ref>` [`--clear`]] | Type text into the currently focused input field. With `--into @e5` (phones and tablets), tap that text field and type into it in one call, `--clear` emptying it first: prefer it to `tap` then `type`, since, when the screen shows its text fields, a ref that is not one is refused (naming them) instead of the text landing in whatever field had focus. On a phone or tablet a line break presses Enter and submits the field (`$'query\n'`), like `press enter`. |
+| `biometric` | `<enroll\|unenroll\|match\|nonmatch>` | Enroll Face ID or Touch ID, or make a check succeed or fail; the model decides which of the two it has, and the answer names it. Order: `enroll` (then `relaunch-app` only if the app does not see it), start the sign-in, look at the screen, `match` or `nonmatch`, look again. "Sent" is not "signed in": one sent before the prompt is up is lost, so if the prompt has not changed send it again (after `nonmatch` a prompt that says "Face Not Recognized" or "Try Again" is the failure you asked for). Refused when nothing is enrolled; every session starts that way. After "Face Not Recognized" or "Try Again" a `match` still succeeds; on Touch ID the third failure closes the prompt. iPhone and iPad simulators; not on Android, TV, web, embed, share-link or test-run sessions. |
+| `type` | `<text>` [`--into <ref>` or `--into-id <id>` [`--clear`]] | Type text into the currently focused input field. With `--into @e5` (phones, tablets and web apps), tap that text field and type into it in one call, `--clear` emptying it first: prefer it to `tap` then `type`, since, when the screen shows its text fields, a ref that is not one is refused (naming them) instead of the text landing in whatever field had focus. `--into-id email` names the field by its exact id. On a phone or tablet a line break presses Enter and submits the field (`$'query\n'`), like `press enter`. |
 | `keys` | `<sequence>` | Shortcut such as `cmd+a` on iOS or `ctrl+a` in Android or desktop web. |
 | `select` | `<ref> <value> [--index <n>] [--order <next\|previous>] [--max-attempts <n>]` | On web use the label and, when needed, index. On native wheels use direction (default next) and attempt limit (1 to 30, default 15). |
 | `set-appearance` | `--mode`, `--text-size`, `--increase-contrast`, `--reduce-motion`, `--reduce-transparency`, `--show-borders`, `--liquid-glass-opacity`, `--look-and-feel`, `--color-filter`, `--color-filter-type` | Set at least one device setting. Mode is dark/light, look and feel clear/tinted, opacity 0–1, text index 0–11 on iOS or 0–7 on Android, and switches on/off. A filter type requires the filter on. |
@@ -920,14 +966,17 @@ human-readable text.
 | `background-app` | `[--seconds <1-30>]` | Send the app to the background, as a person pressing Home does. With `--seconds` it comes back by itself; without, it stays there until `foreground-app`, so a longer wait is yours. An app that crashed meanwhile is an error that says so; one that was no longer running starts again, and the answer says that. iOS, Apple TV, Android and Android TV simulators and emulators; not on embed sessions. |
 | `foreground-app` | — | Bring the app back from the background as it was left, without restarting it. |
 | `set-camera` | `<file\|name\|off>` `[--name] [--no-loop]` | Show the app a picture or video as the device's camera: a local PNG, JPEG, MP4 or MOV file (uploaded for this session only), the name of a picture in the library, or `off` for no picture. `--name` reads the value as a library name even when a file has it; `--no-loop` plays a video once and keeps its last frame on. iPhone, iPad, and phones and tablets on Android 14 to 17; not on embed sessions. |
+| `add-to-gallery` | `<file\|name>` `[--name]` | Add a picture or video to the device's gallery (Photos on iPhone and iPad), for the app's photo picker: a local PNG, JPEG, MP4 or MOV file (uploaded for this session only), or the name of a picture in the library. `--name` reads the value as a library name even when a file has it. The answer names the file as the device has it. iPhone and iPad simulators, Android phone and tablet emulators; not on TV, web, embed, share-link or test-run sessions. |
 | `set-language` | `<tag\|default>` | Restart the app in another language (`de`, `pt-BR`, …) or the device's (`default`). Only the app changes. iPhone, iPad, Apple TV, Android 13+; not Roku or embed sessions. |
 | `set-status-bar` | `<clean\|default>` | Show the clean screenshot status bar (9:41, full battery and signal) or the device's own. iOS phones and tablets only. |
 | `set-text-size` | `<smallest\|default\|largest>` or `--step <n>` | Set the device's text size: a named size or an exact step from 1 (12 on iOS, 8 on Android) — pass exactly one. Reports the step it set. Phones, tablets and foldables; not on TV. |
+| `get-clipboard` | — | Print the text on the device's clipboard and nothing else, to check that the app's Copy worked. The text can be a secret (a one-time code, a token): do not echo it. Phones and tablets; not on TV, web, embed, share-link or test-run sessions. |
+| `set-clipboard` | `<text>` | Put text on the device's clipboard (up to 8,000 characters; `""` clears it), then paste it with the field's Paste menu (`long-press` the field, then tap Paste). On iOS a keyboard paste (`keys cmd+v`), or an app that reads the clipboard by itself, shows the Allow Paste prompt first: `alert accept` answers it. Text that begins with a dash can follow `--`. The text can be a secret: do not echo it. Phones and tablets; not on TV, web, embed, share-link or test-run sessions. |
 | `set-location` | `--lat <n> --lon <n>` | Set the device's simulated GPS position (decimal degrees; west and south are negative) for location-based flows. Phones, tablets and foldables; not on TV. |
 | `wait` | `[--ms <n>]` | Wait for a specified number of seconds before continuing (default: 2s). |
-| `run-actions` | `'<json>'` or `--file <path>` `[--key-gap-ms <n>]` | Run a list of 1 to 20 actions in one call, e.g. `'[{"tool":"tap","args":{"text":"Search"}},{"tool":"type","args":{"text":"salt"}}]'`. Each action is one of `tap`, `long-press`, `swipe`, `scroll`, `scroll-to`, `drag`, `type`, `clear-text`, `press`, `crown`, `alert`, `wait`, `wait-for`, `tap-focused`, `focus` with its arguments by name (below). They run in order; the first that fails ends the call and the rest are not run; one answer says what each did and what the screen shows at the end. Use it when you already know the next few steps. An action that names its element does not wait for the rest of the screen: after one that brings up a banner, wait for the banner (`{"tool":"wait-for","args":{"text":"..."}}`) and then for it to go (the same with `"gone":true`) before tapping under it; a `gone` wait alone can pass before the banner appears, and a banner that never appears stops the list at its wait. Close a dialog that stays with a tap. The waits in one call add up to 30 seconds at most (a `wait-for` counts its `timeout`, 10 unless given). On a TV, `--key-gap-ms <50-2000>` sends the arrows, OK and Back that follow one another that many milliseconds apart with no screen read in between (see "TV: a known route in one list"). |
-| `wait-for` | `<text>` `[--gone] [--timeout <s>] [--below <text>] [--above <text>] [--near <text>]`, or `--log <text>` `[--timeout <s>]`, or `--media <state>` `[--timeout <s>]` | Wait until an element is on screen, or with `--gone` until it is not (default 10 seconds, at most 30), then answer with what changed. Use it after an action that loads something, in place of a fixed `wait`. With `--log`, wait until the app logs a line containing the text since your last action, and answer with that line only (no screen: read it with `ui-tree`, or put the wait after the action in a `run-actions` list, whose answer ends with the screen). Pick a line only the expected event writes, not one every key press writes. With `--media <state>` (Samsung and LG TVs; CLI 0.118.0 or later), wait until a video player is `playing`, `paused`, `buffering`, `ended` or `error`, now or since your last action, and answer with the player's line (no screen). |
-| `find` | `<text>` `[--below <text>] [--above <text>] [--near <text>]` | Find an element by text with optional spatial constraints. |
+| `run-actions` | `'<json>'` or `--file <path>` `[--key-gap-ms <n>]` | Run a list of 1 to 20 actions in one call, e.g. `'[{"tool":"tap","args":{"text":"Search"}},{"tool":"type","args":{"text":"salt"}}]'`. Each action is one of `tap`, `long-press`, `swipe`, `scroll`, `scroll-to`, `drag`, `type`, `clear-text`, `press`, `crown`, `alert`, `biometric`, `wait`, `wait-for`, `tap-focused`, `focus` with its arguments by name (below). They run in order; the first that fails ends the call and the rest are not run; one answer says what each did and what the screen shows at the end. Use it when you already know the next few steps. An action that names its element does not wait for the rest of the screen: after one that brings up a banner, wait for the banner (`{"tool":"wait-for","args":{"text":"..."}}`) and then for it to go (the same with `"gone":true`) before tapping under it; a `gone` wait alone can pass before the banner appears, and a banner that never appears stops the list at its wait. Close a dialog that stays with a tap. The waits in one call add up to 30 seconds at most (a `wait-for` counts its `timeout`, 10 unless given). On a TV, `--key-gap-ms <50-2000>` sends the arrows, OK and Back that follow one another that many milliseconds apart with no screen read in between (see "TV: a known route in one list"). |
+| `wait-for` | `<text>` or `--id <id>` `[--gone] [--timeout <s>] [--below <text>] [--above <text>] [--near <text>]`, or `--log <text>` `[--timeout <s>]`, or `--media <state>` `[--timeout <s>]` | Wait until an element is on screen, or with `--gone` until it is not (default 10 seconds, at most 30), then answer with what changed. Use it after an action that loads something, in place of a fixed `wait`. With `--log`, wait until the app logs a line containing the text since your last action, and answer with that line only (no screen: read it with `ui-tree`, or put the wait after the action in a `run-actions` list, whose answer ends with the screen). Pick a line only the expected event writes, not one every key press writes. With `--media <state>` (Samsung and LG TVs; CLI 0.118.0 or later), wait until a video player is `playing`, `paused`, `buffering`, `ended` or `error`, now or since your last action, and answer with the player's line (no screen). |
+| `find` | `<text>` or `--id <id>` `[--below <text>] [--above <text>] [--near <text>]` | Find an element by text, or by its exact id, with optional spatial constraints, and get its ref. When several have the id it lists them all and picks none. |
 | `tap-focused` | `<ref>` | TV: move focus to an element and press SELECT in one step. |
 | `focus` | `<ref>` | TV: move focus to an element without activating it. |
 
@@ -969,19 +1018,20 @@ the same list):
 
 | Action | `args` |
 | --- | --- |
-| `tap` | `target` (`"@e5"` or `"120,340"`) or `text`; with `text` also `below`, `above`, `near`, `timeout`; `double` (`true` for a double tap); `screen` |
-| `long-press` | `ref` or `text` (with `below`, `above`, `near`, `timeout`); `duration_ms`; `screen` |
+| `tap` | `target` (`"@e5"` or `"120,340"`), `text` or `id`; with `text` or `id` also `below`, `above`, `near`, `timeout`; `double` (`true` for a double tap); `screen` |
+| `long-press` | `ref`, `text` or `id` (`text` and `id` with `below`, `above`, `near`, `timeout`); `duration_ms`; `screen` |
 | `swipe` | `direction`, `distance`, `screen` |
 | `scroll` | `name` (`up`, `down`, `left` or `right`), `screen` |
-| `scroll-to` | `text`, `direction`, `max_scrolls`, `element_type`, `screen` |
+| `scroll-to` | `text` or `id`, `direction`, `max_scrolls`, `screen`; with `text` also `element_type` |
 | `drag` | `from`, `to`, `velocity`, `press_duration`, `hold_duration`, `screen` |
-| `type` | `text`, `ref`, `clear_first`, `screen` |
+| `type` | `text`; the field as `ref` or `id`, with `clear_first`; `screen` |
 | `clear-text` | `screen` |
 | `press` | `button`, `screen` |
 | `crown` | `direction` (`up` or `down`), `turns`, `screen` |
 | `alert` | `action`, `button` |
+| `biometric` | `action` (`match` or `nonmatch`) |
 | `wait` | `seconds`, `screen` |
-| `wait-for` | `text`, `gone`, `timeout`, `below`, `above`, `near`, or `log` and `timeout`, or `media` (`playing`, `paused`, `buffering`, `ended` or `error`) and `timeout`; `screen` |
+| `wait-for` | `text` or `id`, `gone`, `timeout`, `below`, `above`, `near`, or `log` and `timeout`, or `media` (`playing`, `paused`, `buffering`, `ended` or `error`) and `timeout`; `screen` |
 | `tap-focused`, `focus` | `ref` |
 
 `screen` is `"watch"` for an action on the paired Apple Watch (leave it out for
@@ -1045,7 +1095,13 @@ hyphens replaced by underscores (`audit` is `accessibility_audit`; `ui_tree`, `t
 `drag {from: "@e5", to: "300,400"}`, `alert {action: "get"}`) plus an
 optional `session_id`. `run_actions {actions: [{tool, args}, ...]}` takes the
 same tool names and arguments as a list, and on a TV an optional
-`key_gap_ms` (the `--key-gap-ms` above).
+`key_gap_ms` (the `--key-gap-ms` above). `tap`, `long_press`,
+`type`, `find`, `wait_for` and `scroll_to` take `id`, an element's exact id (on
+`type` it is the field: `type {id: "email", text: "..."}`), and
+`ui_tree {ids: true}` shows the ids. `biometric`, `add-to-gallery`,
+`get-clipboard` and `set-clipboard` are CLI commands (or `biometric`,
+`add_to_gallery`, `get_clipboard` and `set_clipboard` over the REST API), not
+MCP tools.
 
 Use these arguments on the device tools, along with an optional `session_id`:
 
