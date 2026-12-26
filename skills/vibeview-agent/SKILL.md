@@ -519,6 +519,10 @@ month's usage and every limit.
   language chosen with `set-language` goes with the data: set it again. After
   "may have been cleared" look at the screen before you send it again: the app
   may be closed.
+- To see dates and times as someone elsewhere does, use
+  `set-timezone Asia/Tokyo` (an IANA name; `default` puts the device's own
+  back). On an iPhone or iPad the app starts again, old refs are stale, and
+  the clock in the status bar does not change: check the app, not the clock.
 - Use `add-to-gallery ./receipt.jpg` before the app opens its photo picker, to
   pick your own picture or video there. One file a call, with `set-camera`'s
   formats and limits, or a library picture's name. An iPhone or iPad already
@@ -974,6 +978,7 @@ human-readable text.
 | `open-url` | `<url>` | Open a deep link in the app under test, never a browser. Android: a link the app has no screen for fails. iOS/Apple TV: only the app's own URL scheme (`myapp://...`); a web or system link is refused. In a web session: a web address (`https://...`) opened in place of the page on screen. |
 | `relaunch-app` | `[--params <json>] [--app-clip-url <url>]` | Close the app and start it again (cold start, data kept) — for "does it persist after a restart" checks. The app log keeps streaming. Not on embed sessions. `--params '{"skipOnboarding":true}'` starts it with those launch params instead of the last launch's (`'{}'` clears them). `--app-clip-url <https url>` starts it with that App Clip URL on an iPhone or iPad simulator (`''` clears it). |
 | `reset-app` | `[--keychain]` | Close the app, clear its data and open it again, as it was last opened; permissions stay. `--keychain` (iPhone and iPad) also clears the saved sign-ins of every app on the simulator. iPhone, iPad, Android phones and tablets; not on embed sessions. |
+| `set-timezone` | `<Area/City\|default>` | Set the device's time zone; `default` is the one the session started with. iPhone, iPad (the app starts again), Android phones and tablets; not on embed sessions. |
 | `set-posture` | `<closed\|partial\|open>` or `--angle <0-180>` | Fold or unfold a foldable device (form factor `foldable`: the iPhone Duo, Android foldables) to a preset or an exact hinge angle — exactly one. Reports posture, angle and lit screen. Errors on a device without a hinge. |
 | `rotate` | `[--to <portrait\|landscape>]` or `[--degrees <90\|180\|270>]` | Rotate the device and report the new orientation. Prefer `--to`: it turns only when needed (not on the iPhone Duo). Phones/tablets and Android foldables toggle portrait/landscape (90 only); the iPhone Duo turns a quarter clockwise by default. Not on TV. |
 | `shake` | — | Shake the device once, like the dashboard's Shake button, to open an app's shake-triggered menus (a bug-report screen, the React Native developer menu in a debug build). Phones, tablets and foldables; not on TV or embed sessions. |
@@ -1129,6 +1134,7 @@ Use these arguments on the device tools, along with an optional `session_id`:
 | `set_appearance` | `mode`, `text_size`, `increase_contrast`, `reduce_motion`, `reduce_transparency`, `show_borders`, `liquid_glass_opacity`, `look_and_feel`, `color_filter`, `color_filter_type` |
 | `app_permissions` | `change` (`grant`, `deny` or `reset`), `permission` |
 | `reset_app` | `keychain` (true or false) |
+| `set_timezone` | `timezone` |
 | `logs` | `source`, `since`, `tail` |
 | `network_settings` | `allow_offline` (on/off) in a separate call from capture options `capture`, `add_host` and `remove_host` |
 
