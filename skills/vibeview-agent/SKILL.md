@@ -504,6 +504,12 @@ month's usage and every limit.
   screen is unchanged: take a `screenshot`. A match sent before the prompt is
   up is lost, and "sent" does not mean the sign-in worked. After `nonmatch`,
   "Face Not Recognized" or "Try Again" is the failure you asked for.
+- To check what the app does without a permission, use `permissions deny camera`
+  (or `microphone`, `photos`, `location`, …) before the app asks; `reset` makes
+  it ask again. Use it only when the task is about a permission. A prompt that
+  is already on screen is `alert accept` or `alert dismiss`. The app may start
+  again: the answer says so, and old refs are stale. After "may have been made"
+  look at the screen before you send it again.
 - Use `add-to-gallery ./receipt.jpg` before the app opens its photo picker, to
   pick your own picture or video there. One file a call, with `set-camera`'s
   formats and limits, or a library picture's name. An iPhone or iPad already
@@ -909,7 +915,7 @@ native system trace or video. Do not poll these tools continuously.
 
 Use an explicit session ID before granting access or running a test on a device you did not start. `vibeview session list --mine --status active` finds your active sessions. A borrowed-session test may apply its saved start state, including resetting the app. Use `--start-from-current-screen` (MCP `start_from_current_screen: true`) to keep the state already on the screen. A CLI interruption or timeout requests run cancellation once the run ID is known. Keep the borrowed session open and check run status after requesting cancellation.
 
-Use manual permissions to exercise first-launch permission prompts. It skips automatic grants and leaves any permissions the app already holds. A reinstall alone may keep those permissions.
+Use manual permissions to exercise first-launch permission prompts. It skips automatic grants and leaves any permissions the app already holds. A reinstall alone may keep those permissions. On iPhone and iPad the prompts then stay on screen: answer them with `alert`. `permissions reset <name>` makes the app ask again without a reinstall.
 
 Collaboration status does not return the existing link, its role or its lifetime. Showing status or enabling without overrides when already enabled only reads status. First enable defaults to `view` and the service’s default lifetime. Supply `view` or `control` and the TTL when issuing, updating or regenerating a link for already-enabled sharing. Regenerate or disable to invalidate old links and disconnect their guests. Pass the link back only to the person who requested it. Avoid putting tokens in chat or logs.
 
@@ -962,6 +968,7 @@ human-readable text.
 | `rotate` | `[--to <portrait\|landscape>]` or `[--degrees <90\|180\|270>]` | Rotate the device and report the new orientation. Prefer `--to`: it turns only when needed (not on the iPhone Duo). Phones/tablets and Android foldables toggle portrait/landscape (90 only); the iPhone Duo turns a quarter clockwise by default. Not on TV. |
 | `shake` | — | Shake the device once, like the dashboard's Shake button, to open an app's shake-triggered menus (a bug-report screen, the React Native developer menu in a debug build). Phones, tablets and foldables; not on TV or embed sessions. |
 | `set-network-condition` | `<normal\|offline>` | Switch the device's network: `offline` to check how the app handles no connection, `normal` to put it back. Phones and tablets (iOS and Android). |
+| `permissions` | `<grant\|deny\|reset> <name>` | Grant, deny or reset one app permission before the app asks: `camera`, `microphone`, `photos`, `location`, `location-always`, `contacts`, `calendar`, `motion`, `reminders` (iOS) or `notifications` (Android). Done only once the device was read back. A prompt on screen is `alert`'s. MCP: `app_permissions`. iOS simulators, and phone and tablet emulators with Android 13 or later. |
 | `push` | `[--title <text>] [--body <text>] [--data <key=value>]... [--ios-payload <file>] [--android-data <file>] [--open]` | Send the app a push notification, with at least a title, a body or data. `press home` first: many apps show no notification while they are open, and then `--open` has nothing to open. `--data` is a value the app reads; repeat it for more. `--open` opens the notification too: on iOS always use it when you need the tap, because a later tap comes too late. A message without a title and body is refused on iOS. The two file flags take a JSON file with everything the app gets on that platform (for push services with their own fields). After a timeout or a "may have been delivered" answer, check the screen (`ui-tree`) before sending it again: a second send is a second notification. iPhone and iPad simulators, Android phone and tablet emulators; not on TV, web apps or embed sessions. |
 | `background-app` | `[--seconds <1-30>]` | Send the app to the background, as a person pressing Home does. With `--seconds` it comes back by itself; without, it stays there until `foreground-app`, so a longer wait is yours. An app that crashed meanwhile is an error that says so; one that was no longer running starts again, and the answer says that. iOS, Apple TV, Android and Android TV simulators and emulators; not on embed sessions. |
 | `foreground-app` | — | Bring the app back from the background as it was left, without restarting it. |
@@ -1110,6 +1117,7 @@ Use these arguments on the device tools, along with an optional `session_id`:
 | `keys` | `sequence` |
 | `select` | `ref`, `value`, `index`, `order`, `max_attempts` |
 | `set_appearance` | `mode`, `text_size`, `increase_contrast`, `reduce_motion`, `reduce_transparency`, `show_borders`, `liquid_glass_opacity`, `look_and_feel`, `color_filter`, `color_filter_type` |
+| `app_permissions` | `change` (`grant`, `deny` or `reset`), `permission` |
 | `logs` | `source`, `since`, `tail` |
 | `network_settings` | `allow_offline` (on/off) in a separate call from capture options `capture`, `add_host` and `remove_host` |
 
