@@ -378,6 +378,12 @@ month's usage and every limit.
   action never ran, the observation comes back as "screen unchanged" with no
   tree, so run `ui-tree` again to get live refs before retrying. Never reuse
   a ref from a previous observation.
+- **A failed action says whether you may repeat it.** `reached_device: "no"`
+  (in words, "Nothing was sent."): nothing happened on the device, so fix the
+  cause and send it again. `"maybe"` ("It may still have happened."): read
+  `ui-tree` first and repeat it only if the screen shows it didn't happen. In
+  a `run-actions` list the `no` is about the failed action only: never send
+  the whole list again from the start.
 - **Take a screenshot whenever you changed how something LOOKS.** The UI
   tree proves an element exists, has the right text, and occupies the right
   rect — it says nothing about colour, contrast, or whether something is
