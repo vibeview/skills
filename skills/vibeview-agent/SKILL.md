@@ -497,6 +497,11 @@ month's usage and every limit.
 - Use `set-location --lat 51.5074 --lon -0.1278` to place the device before
   a location-based flow (maps, store finders, region-gated screens); the app
   reads it like a GPS fix. Not on TV.
+- For a drive, a walk or a delivery on its way, use `move-location --points
+  "51.5074,-0.1278 51.5033,-0.1195" --speed 14` (meters per second; walking is
+  1.4). It answers at once and the location keeps moving: check the app on the
+  way, for example with `wait-for`. `--wait` answers on arrival, for a route of
+  up to 30 seconds. A new `set-location` or `move-location` ends the route.
 - Use `set-camera ./ticket.png` before a flow that opens the camera (a code
   scanner, a document or profile photo): the app's camera sees that picture or
   video until you change it or the session ends. `set-camera off` goes
@@ -996,6 +1001,7 @@ human-readable text.
 | `set-camera` | `<file\|name\|off>` `[--name] [--no-loop]` | Show the app a picture or video as the device's camera: a local PNG, JPEG, MP4 or MOV file (uploaded for this session only), the name of a picture in the library, or `off` for no picture. `--name` reads the value as a library name even when a file has it; `--no-loop` plays a video once and keeps its last frame on. iPhone, iPad, and phones and tablets on Android 14 to 17; not on embed sessions. |
 | `add-to-gallery` | `<file\|name>` `[--name]` | Add a picture or video to the device's gallery (Photos on iPhone and iPad), for the app's photo picker: a local PNG, JPEG, MP4 or MOV file (uploaded for this session only), or the name of a picture in the library. `--name` reads the value as a library name even when a file has it. The answer names the file as the device has it. iPhone and iPad simulators, Android phone and tablet emulators; not on TV, web, embed, share-link or test-run sessions. |
 | `set-language` | `<tag\|default>` | Restart the app in another language (`de`, `pt-BR`, …) or the device's (`default`). Only the app changes. iPhone, iPad, Apple TV, Android 13+; not Roku or embed sessions. |
+| `move-location` | `--points "<lat,lon> <lat,lon> ..." --speed <n> [--wait]` | Move the simulated location in straight lines through 2 to 200 points at one speed (0.1 to 300 meters per second), for at most an hour. Where `set-timezone` works. |
 | `set-status-bar` | `<clean\|default>` | Show the clean screenshot status bar (9:41, full battery and signal) or the device's own. iOS phones and tablets only. |
 | `set-text-size` | `<smallest\|default\|largest>` or `--step <n>` | Set the device's text size: a named size or an exact step from 1 (12 on iOS, 8 on Android) — pass exactly one. Reports the step it set. Phones, tablets and foldables; not on TV. |
 | `get-clipboard` | — | Print the text on the device's clipboard and nothing else, to check that the app's Copy worked. The text can be a secret (a one-time code, a token): do not echo it. Phones and tablets; not on TV, web, embed, share-link or test-run sessions. |
@@ -1141,6 +1147,7 @@ Use these arguments on the device tools, along with an optional `session_id`:
 | `app_permissions` | `change` (`grant`, `deny` or `reset`), `permission` |
 | `reset_app` | `keychain` (true or false) |
 | `set_timezone` | `timezone` |
+| `move_location` | `points` (a list of `{latitude, longitude}`), `speed`, `wait` (true or false) |
 | `logs` | `source`, `since`, `tail` |
 | `network_settings` | `allow_offline` (on/off) in a separate call from capture options `capture`, `add_host` and `remove_host` |
 
