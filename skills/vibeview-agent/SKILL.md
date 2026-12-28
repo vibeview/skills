@@ -226,8 +226,8 @@ then acts on it with no `--session`. That token reads, holds, drives and
 stops this session, and installs builds of this session's own app into it
 (`vibeview install <file>` or `--build <id>`, MCP `install_build`), nothing
 wider: `list-apps`, `upload-app`, `build`, `run-test` and the rest answer that the token has the `session` scope, which is not an
-error to retry; `dev-reload` (Roku) is refused too, since a reload uploads a
-build. Stop the session (`vibeview dev-stop`) only when all the
+error to retry; `dev-reload` of a Roku channel is refused too, since it
+uploads a build (a React Native app's works). Stop the session (`vibeview dev-stop`) only when all the
 work is done: you cannot start another one with this token. If a command
 says the session token no longer works, check first that the variable holds
 the whole token and that `VIBEVIEW_BASE_URL` names the server it came from;
@@ -608,6 +608,13 @@ month's usage and every limit.
   again). Run `ui-tree` afterwards. With a
   session token it installs only builds of the session's own app; ids come
   from a file install's answer or the "Build not found" answer's list.
+- **JavaScript that did not hot-reload**: run `vibeview dev-reload` (MCP:
+  `dev_reload`). A React Native app loads its JavaScript again from Metro, on
+  this session's device only, and the command answers once the new code runs,
+  with the screen and the errors the app logged. JavaScript state is lost, the
+  app's data stays. On `Metro could not build`, fix the error it prints: the
+  app still runs the old code. Never take a save for running code without
+  looking at the screen.
 - **Roku channels**: start the session with
   `vibeview dev --platform roku --detach --json` (or `dev_start` with platform
   `roku` over MCP); after an edit run `vibeview dev-reload` (MCP:
@@ -1049,7 +1056,7 @@ Dev-loop lifecycle commands (not registry verbs, but needed for every run):
 | `run-test <test-id> --session <id>` | Use an existing session. Optionally add `--start-from-current-screen`. Omit new-device, tunnel, per-run data and CI metadata flags. |
 | `cancel-run <run-id>` | Request cancellation of a test, group, batch or Explore run and return the status link. |
 | `install [file]` | Install a build into the running session without a new session: `<file>` is uploaded as a new build of the session's app first, or `--build <id>` installs an uploaded build. `--session <id>`, `--no-launch`, `--permissions <automatic\|manual>`, `--json`. |
-| `dev-reload` | Roku only: re-package, upload and restart the channel in the detached session (the `r` key of the foreground loop). |
+| `dev-reload` | Reload the app in the detached session. React Native: load the JavaScript again from Metro and answer once it runs. Roku: re-package, upload and restart the channel. |
 | `vibeview feedback <bug\|friction\|idea> "<summary>"` | Send the VibeView team a report about VibeView itself (not your app), only after the user OKs it: `--details`, `--session` (defaults to the detached session, if any), `--quote` (the user's own words). Works with no session. |
 | `create-test` / `run-test` / `list-groups` / `run-checks` | Tests from a shell (section 5). |
 | `whoami` | Show the signed-in account and organization. |
@@ -1195,7 +1202,7 @@ Other tools cover session, app and run management:
 | `get_explore` | `run_id` (required) | An Explore or Map the app run's status or why it stopped, each finding with its label (new, came back, known) and link, and for Map the app the screens it reached. |
 | `get_plan` | — | Your plan, this month's usage and its limits (devices and cloud builds at once with how many are in use or running, session length, streaming and build minutes, storage). The MCP equivalent of the plan lines of `vibeview whoami` (`structuredContent` is its `--json` `plan` object). A read: it starts nothing and doesn't keep a session alive. Read it before starting several sessions or builds; see section 2.1. |
 | `install_build` | `build_id` or `file`, `launch`, `permissions`, `session_id` | Set `permissions: "manual"` to skip automatic grants. Install a build into the running session without a new session: `build_id` (from `list_builds`) or `file` (uploaded first as a new build of the session's app). Returns once installed and, unless `launch` is false, opened; call `ui_tree` next. One install at a time per session: it waits up to about 30 s for one already running, then says another install is still running (try again). The MCP equivalent of `vibeview install`. |
-| `dev_reload` | — | Roku only: re-package, upload and restart the channel in the held session (or this project's `vibeview dev --detach` session). The MCP equivalent of `vibeview dev-reload`. |
+| `dev_reload` | — | Reload the app in the held session (or this project's `vibeview dev --detach` session). React Native: load the JavaScript again from Metro and answer once it runs. Roku: re-package, upload and restart the channel. The MCP equivalent of `vibeview dev-reload`. |
 
 If the held session ends elsewhere (dashboard, idle timeout, failure), the
 next tool call answers "session … has ended (…) — call dev_start"; the
