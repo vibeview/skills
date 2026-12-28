@@ -527,7 +527,7 @@ month's usage and every limit.
   "Not Recognized" or "Try Again" is the failure you asked for. On Android
   read the prompt with `ui-tree` (a screenshot can't show it), `enroll` also
   sets the PIN 1234, and several failures in a row block
-  fingerprints for a short time.
+  fingerprints for a short time (Android 17 then asks for that PIN).
 - To check what the app does without a permission, use `permissions deny camera`
   (or `microphone`, `photos`, `location`, …) before the app asks; `reset` makes
   it ask again. Use it only when the task is about a permission. A prompt that
