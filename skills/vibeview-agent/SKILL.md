@@ -1153,6 +1153,12 @@ with the companion and, to pick one, the iPhone's own name
   only the prompt. Tap a button by its full name, and bring one below the
   edge up with `scroll`, `swipe` or `crown` first. `press home` on a prompt
   answers "Don't Allow".
+- For about the first two minutes after the watch starts, data the iPhone app
+  sends to its watch app (WatchConnectivity) can arrive 5 to 15 seconds late;
+  after that, within a second or two. It is late, not lost: after an action
+  on the iPhone, run `wait-for <text> --screen watch --timeout 30` (MCP:
+  `"screen": "watch"` and `"timeout": 30` in the tool's args) rather than one
+  read, and do not report those seconds as the app's bug.
 - `The Apple Watch is still starting.`: nothing was sent, try again shortly.
   `The Apple Watch is not running.` plus a reason: tell the person, who can
   press **Try again** under the watch on the session's page.
