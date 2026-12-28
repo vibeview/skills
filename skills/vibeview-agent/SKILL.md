@@ -401,12 +401,22 @@ month's usage and every limit.
   ```
   Over MCP, `screenshot` only writes the file and returns its path unless
   you pass `inline: true`, which returns the image itself (under 1 MB — a
-  JPEG when the PNG is large — at the same size, so its pixels are still tap
-  coordinates). If you cannot
+  JPEG when the PNG is large). If you cannot
   open files on the machine running the server, `inline: true` is the only
   way you will ever see the screen. It costs a lot of context, so use it
   when appearance matters — not to confirm a tap landed, which the
   response's observation already tells you.
+
+  Spend less on it (CLI 0.129.0 or later): `--crop @e5` or `--crop x,y,w,h`
+  when only a part matters, `--max-size 800` for the whole screen, `--refs` to
+  see each element's ref on the picture. The pixels of such a picture are not
+  tap coordinates: tap the ref, or convert the point as the answer says.
+- **Check a state instead of reading it off the tree** (CLI 0.129.0 or later):
+  `vibeview wait-for "Wi-Fi" --state checked`, `wait-for @e5 --state disabled`,
+  `wait-for --id email --value "ann@example.com"`. Exit code 0 only when it is
+  so; otherwise the real value. Give the whole name of the control. `check: unknown` means the device does not
+  report it (checked on web and most TVs, enabled on Roku, unchecked on an Android checkbox): not a pass and not
+  a fail, so take a screenshot. A state is what the app reports, not how it looks.
 - **An answer that says "The app crashed" or "The app is no longer running"
   is about your app, also when the action itself is `ok`** (the tap landed;
   the app went down). With `--json` it is `result.app_state`: `crashed` or
@@ -981,7 +991,7 @@ human-readable text.
 | `network` | `[--since <cursor>] [--tail <n>] [--failed] [--filter <text>] [--type <api\|doc\|ws\|other>]` or `--id <n>` | The app's captured HTTP requests (Android phone and tablet emulators; iPhone, iPad and Apple TV simulators; Samsung, LG and Fire TV web apps), newest last, with whether capture is on. The response's `cursor` feeds the next call's `--since`; `--id` reads one request in full (headers, bodies, timing, WebSocket messages). |
 | `network-settings` | `--allow-offline <on\|off>` | Change offline permission for the saved app installed last. Applies to new iPhone and iPad sessions. Send separately from capture changes. |
 | `network-settings` | `[--capture <on\|off>] [--add-host <host>] [--remove-host <host>]` (at least one) | Change the session's app's capture settings: capture on or off (off by default on phones, tablets and Apple TV simulators), and the hosts it never decrypts. Applies to the session at once, relaunching the app when needed. Your own session; developer or admin role. |
-| `screenshot` | `[--out <path>]` | Capture a screenshot of the current screen and save it to disk. On a phone or tablet its pixels are tap coordinates: a point read off it can be tapped as is — never rescale. |
+| `screenshot` | `[--out <path>] [--max-size <px>] [--crop <ref\|x,y,w,h>] [--refs]` | Capture a screenshot of the current screen and save it to disk. Without options, on a phone or tablet its pixels are tap coordinates: a point read off it can be tapped as is — never rescale. With `--max-size` or `--crop` they are not: use the ref, or the conversion the answer gives. |
 | `tap` | `<target>`, `--text <text>` or `--id <id>` `[--double] [--below <text>] [--above <text>] [--near <text>] [--timeout <s>]` | Tap (`--double`: double tap, iOS and Android phones and tablets; never two `tap` calls) an element by ref (e.g. `@e5`), or coordinates (e.g. `100,200`) in the space of the tree's rects and the screenshot's pixels, or by its text: `--text "Sign in"` taps the element with that text, found as `find` finds it except that a button wins over a plain label outside it with the same words, waiting up to 5 seconds for it to appear, with no `ui-tree` read first (phones, tablets and web apps). `--id save` does the same for the element whose id is exactly that. |
 | `hover` | `<target>` or `--x <n> --y <n>` | Desktop web only: move the mouse over an element by ref or a point and leave it there, without clicking, for menus and tooltips that open on hover. Read the screen again before clicking what it opened. |
 | `long-press` | `<ref>`, `--text <text>` or `--id <id>` `[--ms <n>]` | Long-press (touch and hold) an element by its ref, or by its text or exact id as `tap` does. |
@@ -1024,7 +1034,7 @@ human-readable text.
 | `set-location` | `--lat <n> --lon <n>` | Set the device's simulated GPS position (decimal degrees; west and south are negative) for location-based flows; `--default` alone goes back to where the session started. Phones, tablets and foldables; not on TV. |
 | `wait` | `[--ms <n>]` | Wait for a specified number of seconds before continuing (default: 2s). |
 | `run-actions` | `'<json>'` or `--file <path>` `[--key-gap-ms <n>]` | Run a list of 1 to 20 actions in one call, e.g. `'[{"tool":"tap","args":{"text":"Search"}},{"tool":"type","args":{"text":"salt"}}]'`. Each action is one of `tap`, `long-press`, `pinch`, `twist`, `swipe`, `scroll`, `scroll-to`, `drag`, `type`, `clear-text`, `press`, `crown`, `alert`, `biometric`, `wait`, `wait-for`, `tap-focused`, `focus` with its arguments by name (below). They run in order; the first that fails ends the call and the rest are not run; one answer says what each did and what the screen shows at the end. Use it when you already know the next few steps. An action that names its element does not wait for the rest of the screen: after one that brings up a banner, wait for the banner (`{"tool":"wait-for","args":{"text":"..."}}`) and then for it to go (the same with `"gone":true`) before tapping under it; a `gone` wait alone can pass before the banner appears, and a banner that never appears stops the list at its wait. Close a dialog that stays with a tap. The waits in one call add up to 30 seconds at most (a `wait-for` counts its `timeout`, 10 unless given). On a TV, `--key-gap-ms <50-2000>` sends the arrows, OK and Back that follow one another that many milliseconds apart with no screen read in between (see "TV: a known route in one list"). |
-| `wait-for` | `<text>` or `--id <id>` `[--gone] [--timeout <s>] [--below <text>] [--above <text>] [--near <text>]`, or `--log <text>` `[--timeout <s>]`, or `--media <state>` `[--timeout <s>]` | Wait until an element is on screen, or with `--gone` until it is not (default 10 seconds, at most 30), then answer with what changed. Use it after an action that loads something, in place of a fixed `wait`. With `--log`, wait until the app logs a line containing the text since your last action, and answer with that line only (no screen: read it with `ui-tree`, or put the wait after the action in a `run-actions` list, whose answer ends with the screen). Pick a line only the expected event writes, not one every key press writes. With `--media <state>` (Samsung and LG TVs; CLI 0.118.0 or later), wait until a video player is `playing`, `paused`, `buffering`, `ended` or `error`, now or since your last action, and answer with the player's line (no screen). |
+| `wait-for` | `<text>` or `--id <id>` `[--gone] [--timeout <s>] [--below <text>] [--above <text>] [--near <text>]`, or `--log <text>` `[--timeout <s>]`, or `--media <state>` `[--timeout <s>]`, or `<ref\|text>` or `--id <id>` `--state <state>` and/or `--value <text>` `[--timeout <s>]` | Wait until an element is on screen, or with `--gone` until it is not (default 10 seconds, at most 30), then answer with what changed. Use it after an action that loads something, in place of a fixed `wait`. With `--log`, wait until the app logs a line containing the text since your last action, and answer with that line only (no screen: read it with `ui-tree`, or put the wait after the action in a `run-actions` list, whose answer ends with the screen). Pick a line only the expected event writes, not one every key press writes. With `--media <state>` (Samsung and LG TVs; CLI 0.118.0 or later), wait until a video player is `playing`, `paused`, `buffering`, `ended` or `error`, now or since your last action, and answer with the player's line (no screen). With `--state` (`checked`, `unchecked`, `enabled`, `disabled`, `selected`, `unselected`, `focused`, `unfocused`) or `--value` (exact text; `""` = empty field) it checks one element instead (default 5 seconds) and exits 1 unless that is so: see "Check a state". |
 | `find` | `<text>` or `--id <id>` `[--below <text>] [--above <text>] [--near <text>]` | Find an element by text, or by its exact id, with optional spatial constraints, and get its ref. When several have the id it lists them all and picks none. |
 | `tap-focused` | `<ref>` | TV: move focus to an element and press SELECT in one step. |
 | `focus` | `<ref>` | TV: move focus to an element without activating it. |
@@ -1082,7 +1092,7 @@ the same list):
 | `alert` | `action`, `button` |
 | `biometric` | `action` (`match` or `nonmatch`) |
 | `wait` | `seconds`, `screen` |
-| `wait-for` | `text` or `id`, `gone`, `timeout`, `below`, `above`, `near`, or `log` and `timeout`, or `media` (`playing`, `paused`, `buffering`, `ended` or `error`) and `timeout`; `screen` |
+| `wait-for` | `text` or `id`, `gone`, `timeout`, `below`, `above`, `near`, or `log` and `timeout`, or `media` (`playing`, `paused`, `buffering`, `ended` or `error`) and `timeout`; or `ref`, `text` or `id` with `state` and/or `value`, `timeout`; `screen` |
 | `tap-focused`, `focus` | `ref` |
 
 `screen` is `"watch"` for an action on the paired Apple Watch (leave it out for
