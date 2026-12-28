@@ -921,6 +921,14 @@ frames or JS-thread work. Preserve gaps, source labels and unknown context in an
 conclusion. This source is specific to iOS/Apple TV simulators; it does not add
 Android frame-time support.
 
+To go from what is on the screen to the code behind it in a React Native
+development app connected through live dev, run `vibeview react-tree` (MCP
+`react_tree`): it lists the app's own components with the file and line that made
+each, and a ref. Narrow it with `--find <name>`; `--all` adds the packages'. With a
+ref, `vibeview react-tree <ref>` (`react_tree` with `ref`) gives that component's
+props, state and place on the screen. Read the tree again after a reload: old refs
+are refused. Values can be the app user's real data, so don't copy them elsewhere.
+
 For React Native render work in a development build (React Native 0.75 or newer; 0.74
 only with `react-devtools-core` 5.1 or newer), read `vibeview react-profile
 status --session <id>` (MCP `react_profile_status`) first: it reports whether the
