@@ -517,14 +517,17 @@ month's usage and every limit.
   video until you change it or the session ends. `set-camera off` goes
   back to no picture: the camera shows a card that says "No picture set for
   this camera". Over MCP the path is one on the machine running the server.
-- When a flow has a Face ID or Touch ID step (iPhone and iPad simulators), you
-  choose the outcome. In this order: `biometric enroll` (then `relaunch-app`
+- When a flow has a Face ID, Touch ID or Android fingerprint step (phones and
+  tablets), you choose the outcome. In this order: `biometric enroll` (then `relaunch-app`
   only if the app does not offer it), start the sign-in in the app, look at the
   screen, `biometric match` or `biometric nonmatch`, look again. The waiting
-  Face ID prompt is not in `ui-tree`, so the tap that raised it may say the
+  Face ID prompt is not in `ui-tree` (Android's is), so the tap that raised it may say the
   screen is unchanged: take a `screenshot`. A match sent before the prompt is
   up is lost, and "sent" does not mean the sign-in worked. After `nonmatch`,
-  "Face Not Recognized" or "Try Again" is the failure you asked for.
+  "Not Recognized" or "Try Again" is the failure you asked for. On Android
+  read the prompt with `ui-tree` (a screenshot can't show it), `enroll` also
+  sets the PIN 1234, and several failures in a row block
+  fingerprints for a short time.
 - To check what the app does without a permission, use `permissions deny camera`
   (or `microphone`, `photos`, `location`, …) before the app asks; `reset` makes
   it ask again. Use it only when the task is about a permission. A prompt that
@@ -1010,7 +1013,7 @@ human-readable text.
 | `scroll-to` | `<text>` or `--id <id>` `[--direction <up\|down\|left\|right>] [--max-scrolls <n>] [--element-type <type>]` | Scroll until an element matching the text, or with exactly that id, is visible. Stops at end of list. `--element-type` goes only with a text; `--id` is for phones and tablets. |
 | `drag` | `<from>` `<to>` `[--velocity <n>] [--press-ms <n>] [--hold-ms <n>]` | Drag between two points, each an `@ref` or `x,y`. The only precise two-point gesture. |
 | `alert` | `<get\|accept\|dismiss>` `[--button <label>]` | Inspect or respond to a system alert on iOS, Apple TV or Android. |
-| `biometric` | `<enroll\|unenroll\|match\|nonmatch>` | Enroll Face ID or Touch ID, or make a check succeed or fail; the model decides which of the two it has, and the answer names it. Order: `enroll` (then `relaunch-app` only if the app does not see it), start the sign-in, look at the screen, `match` or `nonmatch`, look again. "Sent" is not "signed in": one sent before the prompt is up is lost, so if the prompt has not changed send it again (after `nonmatch` a prompt that says "Face Not Recognized" or "Try Again" is the failure you asked for). Refused when nothing is enrolled; every session starts that way. After "Face Not Recognized" or "Try Again" a `match` still succeeds; on Touch ID the third failure closes the prompt. iPhone and iPad simulators; not on Android, TV, web, embed, share-link or test-run sessions. |
+| `biometric` | `<enroll\|unenroll\|match\|nonmatch>` | Enroll Face ID, Touch ID or an Android fingerprint, or make a check succeed or fail; the device decides which it has, and the answer names it. Order: `enroll` (then `relaunch-app` only if the app does not see it), start the sign-in, look at the screen, `match` or `nonmatch`, look again. "Sent" is not "signed in": one sent before the prompt is up is lost, so if the prompt has not changed send it again (after `nonmatch` a prompt that says "Face Not Recognized" or "Try Again" is the failure you asked for). Refused when nothing is enrolled; every session starts that way. After "Face Not Recognized" or "Try Again" a `match` still succeeds; on Touch ID the third failure closes the prompt. On Android `enroll` also sets the PIN 1234 (`unenroll` removes both), and several failures in a row block fingerprints for a short time. iPhones, iPads, Android phones and tablets; not on TV, web, embed, share-link or test-run sessions. |
 | `type` | `<text>` [`--into <ref>` or `--into-id <id>` [`--clear`]] | Type text into the currently focused input field. With `--into @e5` (phones, tablets and web apps), tap that text field and type into it in one call, `--clear` emptying it first: prefer it to `tap` then `type`, since, when the screen shows its text fields, a ref that is not one is refused (naming them) instead of the text landing in whatever field had focus. `--into-id email` names the field by its exact id. On a phone or tablet a line break presses Enter and submits the field (`$'query\n'`), like `press enter`. |
 | `keys` | `<sequence>` | Shortcut such as `cmd+a` on iOS or `ctrl+a` in Android or desktop web. |
 | `select` | `<ref> <value> [--index <n>] [--order <next\|previous>] [--max-attempts <n>]` | On web use the label and, when needed, index. On native wheels use direction (default next) and attempt limit (1 to 30, default 15). |
