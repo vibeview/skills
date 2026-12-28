@@ -35,5 +35,11 @@
         }
       ]
     }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.vibeview.io/mcp"
+    }
   ]
 }
