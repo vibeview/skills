@@ -923,7 +923,7 @@ Android frame-time support.
 
 To go from what is on the screen to the code behind it in a React Native
 development app connected through live dev, run `vibeview react-tree` (MCP
-`react_tree`): it lists the app's own components with the file and line that made
+`react_tree`, CLI 0.130.0 or later): it lists the app's own components with the file and line that made
 each, and a ref. Narrow it with `--find <name>`; `--all` adds the packages'. With a
 ref, `vibeview react-tree <ref>` (`react_tree` with `ref`) gives that component's
 props, state and place on the screen. Read the tree again after a reload: old refs
