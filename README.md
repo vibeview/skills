@@ -127,12 +127,24 @@ vibeview agent-setup
 
 With Claude Code specifically: `claude mcp add vibeview -- vibeview mcp`.
 
+**Hosted server, nothing to install.** Agents in the cloud, or anywhere you don't want to install the CLI, can use `https://mcp.vibeview.io/mcp`. Add the address and sign in:
+
+```bash
+claude mcp add --transport http vibeview https://mcp.vibeview.io/mcp
+codex mcp add vibeview --url https://mcp.vibeview.io/mcp
+```
+
+It installs builds that are already in VibeView. Uploading from your computer, live reload and profiling need the CLI. Docs: [Hosted MCP server](https://vibeview.io/docs/agent-control/hosted-mcp/).
+
+**Cursor, as a plugin.** The plugin in `.cursor-plugin/` brings the skill and the hosted server. After you install it, sign in to VibeView when Cursor asks. To use the skill's `vibeview` commands too, install the CLI as above.
+
 ## What's here
 
 | Path | What it is |
 | --- | --- |
 | `skills/vibeview-agent/SKILL.md` | The agent workflow: build requirements, the dev loop, verifying with `ui-tree`, screenshots and logs, TV d-pad navigation, the human hand-off rule, cleanup, and the full command reference for both the CLI and MCP. |
 | `.claude-plugin/` | Claude Code plugin manifest: the skill plus the `vibeview mcp` server. |
+| `.cursor-plugin/` | Cursor plugin manifest: the skill plus the hosted server at `https://mcp.vibeview.io/mcp`. |
 | `.mcp.json` | The same MCP server in the standard root-level form that plugin and MCP directories scan for. |
 
 ## Where this comes from
