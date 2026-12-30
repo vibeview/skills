@@ -1,0 +1,11 @@
+{
+  "name": "vibeview",
+  "description": "Start a cloud phone, TV or browser with your app on it, and let your agent use it, test it and check the result.",
+  "version": "1.0.0",
+  "author": { "name": "VibeView", "email": "support@vibeview.io", "url": "https://vibeview.io" },
+  "homepage": "https://vibeview.io/docs/agent-control/hosted-mcp/",
+  "repository": "https://github.com/vibeview/skills",
+  "privacyPolicyUrl": "https://vibeview.io/privacy-policy/",
+  "license": "MIT",
+  "keywords": ["mobile", "ios", "android", "smart-tv", "roku", "testing", "mcp"]
+}

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vibeview": {
+      "type": "http",
+      "url": "https://mcp.vibeview.io/mcp"
+    }
+  }
+}
