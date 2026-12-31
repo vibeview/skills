@@ -17,14 +17,22 @@ These tools can't open a site on the person's computer either (`localhost`, a de
 
 ## Put a change on the device
 
-An app needs a build in VibeView. A project without an app needs none first: leave `app` out and give `platform`, and the first build makes the app. To send a build from the shell you work in:
+An app needs a build in VibeView. There are two ways to make one from your change.
+
+**Build the branch**, when the change is pushed to a GitHub repository that VibeView builds. It needs no shell and no network setting.
+
+1. `build_branch` with the repository, the branch and your commit (`git rev-parse HEAD`). It builds the branch's newest commit on GitHub, so changes that aren't pushed are not in it. Name a `platform` or `app` when you need only one of several.
+2. `get_build` with its `request_id` follows the builds: look about every 30 seconds. When one fails, read its reason and the end of its log, fix that, push, and call `build_branch` again. When it succeeds, give its `install_build_id` to `start_session` or `install_build`.
+3. If the repository isn't connected or has no project, tell the person what the answer says to set up, and send the source instead.
+
+**Send it**, when nothing is pushed, the repository isn't set up, or you built the app yourself. A project without an app needs none first: leave `app` out and give `platform`, and the first build makes the app. From the shell you work in:
 
 1. `create_upload_link` gives one command. Kind "build" sends a file you built: an `.apk`, a Roku `.zip`, or for iPhone, iPad and Apple TV the simulator `.app` in a `.zip` or `.tar.gz` (an `.ipa` only for a physical Apple TV). Kind "source" packs the project's tracked files, and untracked ones that git does not ignore, and starts a cloud build from its `vibeview.json`; use it when you can't build here, for example an iPhone app on Linux.
 2. Before a source upload, look at `git status`: a secret file that git does not ignore is sent too. What `.vvignore` names is dropped only after the upload, so it still counts toward the size. Submodules must be checked out, or the build runs without them; their untracked files are not sent.
 3. Run the command once, in the folder it names. It holds a secret: never write it to a file, a commit or a message. After a refusal, put right what it names and run it again; never in a loop.
 4. `get_build` follows a cloud build: look about every 30 seconds. When it fails, read the end of its log. When it succeeds, give its `install_build_id` to `start_session` or `install_build`.
 
-A cloud build counts toward the person's plan and gets the app's build secrets. If curl can't connect, ask the person to allow `vibeview.io` in the network settings of your environment. Without a shell, the person uploads the build in the dashboard.
+A cloud build counts toward the person's plan and gets the app's build secrets, whichever way it started. If curl can't connect, ask the person to allow `vibeview.io` in the network settings of your environment. Without a shell and without a branch to build, the person uploads the build in the dashboard.
 
 ## Use the app
 
