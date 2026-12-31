@@ -17,7 +17,7 @@ These tools can't open a site on the person's computer either (`localhost`, a de
 
 ## Put a change on the device
 
-An app needs a build in VibeView. To send one from the shell you work in:
+An app needs a build in VibeView. A project without an app needs none first: leave `app` out and give `platform`, and the first build makes the app. To send a build from the shell you work in:
 
 1. `create_upload_link` gives one command. Kind "build" sends a file you built: an `.apk`, a Roku `.zip`, or for iPhone, iPad and Apple TV the simulator `.app` in a `.zip` or `.tar.gz` (an `.ipa` only for a physical Apple TV). Kind "source" packs the project's tracked files, and untracked ones that git does not ignore, and starts a cloud build from its `vibeview.json`; use it when you can't build here, for example an iPhone app on Linux.
 2. Before a source upload, look at `git status`: a secret file that git does not ignore is sent too. What `.vvignore` names is dropped only after the upload, so it still counts toward the size. Submodules must be checked out, or the build runs without them; their untracked files are not sent.
