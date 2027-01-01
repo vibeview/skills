@@ -17,7 +17,7 @@ These tools can't open a site on the person's computer either (`localhost`, a de
 
 ## Put a change on the device
 
-An app needs a build in VibeView. There are two ways to make one from your change.
+An app needs a build in VibeView. There are two ways to make one from your change. For React Native and Expo, live reload shows further changes without a new build.
 
 **Build the branch**, when the change is pushed to a GitHub repository that VibeView builds. It needs no shell and no network setting.
 
@@ -33,6 +33,16 @@ An app needs a build in VibeView. There are two ways to make one from your chang
 4. `get_build` follows a cloud build: look about every 30 seconds. When it fails, read the end of its log. When it succeeds, give its `install_build_id` to `start_session` or `install_build`.
 
 A cloud build counts toward the person's plan and gets the app's build secrets, whichever way it started. If curl can't connect, ask the person to allow `vibeview.io` in the network settings of your environment. Without a shell and without a branch to build, the person uploads the build in the dashboard.
+
+**Live reload**, for a React Native or Expo app on iOS, Android, Apple TV or Android TV, when your shell has the project: a saved file shows on the device without a build.
+
+1. Install the project's dependencies first: a device waits only 3 minutes for your sandbox.
+2. `start_session` with `live: true`. It needs a development build, which loads its JavaScript from Metro. To make one: `create_upload_link` with kind "source" and profile "development". Native changes need a new one.
+3. `connect_sandbox` gives one command. Run it once, in the folder with the app's `package.json`. It holds a secret, as above, and goes on in the background.
+4. `relaunch_app`, then `dev_reload`. Only an ok of `dev_reload` says that the app runs what your Metro serves: before it, the app may show the old code inside its build, without an error.
+5. Save a file and look at the screen. If the change does not show, call `dev_reload` and read what it says.
+
+If the command can't connect, ask the person to allow `vibeview.io` and `registry.npmjs.org` in the network settings of your environment.
 
 ## Use the app
 

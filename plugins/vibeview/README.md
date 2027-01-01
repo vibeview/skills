@@ -14,12 +14,13 @@ Claude acts as you, in one VibeView organization, and uses your plan. It can't c
 
 - Start a device, read the screen, tap, type, swipe and press TV remote buttons
 - Upload a build it made, or send the source and start a cloud build, to check its own change. Cloud builds count toward your plan and can use your app's build secrets
+- Show code changes of a React Native or Expo app without a build, when Claude works in a cloud sandbox with your code
 - Take screenshots, record clips, and read logs and network requests
 - Find and run your saved tests, and say which step failed and why
 - Explore an app to find what is broken
 
 ## Working on code on your own computer?
 
-Live reload and a site on `localhost` need the VibeView CLI and its local server. See [vibeview/skills](https://github.com/vibeview/skills).
+Live reload from your computer and a site on `localhost` need the VibeView CLI and its local server. See [vibeview/skills](https://github.com/vibeview/skills).
 
 Docs: https://vibeview.io/docs/agent-control/hosted-mcp/ · Privacy: https://vibeview.io/privacy-policy/ · Support: support@vibeview.io
